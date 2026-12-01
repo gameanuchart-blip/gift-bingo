@@ -841,7 +841,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติพร้อมขานเลข
+          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติพร้อมขานคำอ่านเลขโดยตรง
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1110,11 +1110,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v19_";
+    const STORAGE_PREFIX = "gift_bingo_room_v20_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v19";
+    const CHANNEL_NAME = "gift_bingo_channel_v20";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const companyLogoImg = document.getElementById("companyLogoImg");
@@ -1173,7 +1173,6 @@
     let audioCtx = null;
     let bgmTimer = null;
     let bgmStep = 0;
-    let lastAnnouncedLatest = null;
     let lastAnnouncedWinnerKey = "";
     let spinAudioTimer = null;
     let spinSlowdownTimer = null;
@@ -1358,31 +1357,6 @@
       });
     }
 
-    function playNumberAppearSound() {
-      if (!soundEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const notes = [587.33, 783.99, 1046.5];
-      notes.forEach((freq, idx) => {
-        const t = now + idx * 0.055;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, t);
-
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.17, t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.3);
-      });
-    }
-
     function playBingoCheerSound() {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
@@ -1464,10 +1438,12 @@
       return null;
     }
 
-    function speakThaiText(text, pitch = 1.15, rate = 0.96, fallbackNum = null) {
+    function speakThaiNumberDirect(num) {
       if (!soundEnabled) return;
+      const spokenWord = numberToThaiWords(num);
+
       if (!("speechSynthesis" in window)) {
-        if (fallbackNum !== null) playFallbackNumberTone(fallbackNum);
+        playFallbackNumberTone(num);
         return;
       }
 
@@ -1476,50 +1452,57 @@
         speakRetryTimer = null;
       }
 
-      const executeSpeak = () => {
+      const runSpeak = () => {
         try {
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
+
+          const voices = window.speechSynthesis.getVoices() || [];
+          const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
+          const voice = pickFemaleThaiVoice();
+
+          if (voices.length > 0 && thaiVoices.length === 0) {
+            playFallbackNumberTone(num);
+            return;
+          }
+
           if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
           }
 
-          const voices = window.speechSynthesis.getVoices() || [];
-          const voice = pickFemaleThaiVoice();
-          const hasAnyThaiVoice = voices.some((v) => /th/i.test(v.lang || ""));
-
-          const utter = new SpeechSynthesisUtterance(text);
+          const utter = new SpeechSynthesisUtterance(spokenWord);
           utter.lang = "th-TH";
-          utter.pitch = pitch;
-          utter.rate = rate;
+          utter.pitch = 1.15;
+          utter.rate = 0.95;
           utter.volume = 1.0;
           if (voice) {
             utter.voice = voice;
           }
 
-          let finished = false;
+          let didSpeak = false;
+          utter.onstart = () => {
+            didSpeak = true;
+          };
           utter.onend = () => {
-            finished = true;
             currentUtterance = null;
           };
           utter.onerror = () => {
-            finished = true;
             currentUtterance = null;
-            if (fallbackNum !== null) playFallbackNumberTone(fallbackNum);
+            if (!didSpeak) playFallbackNumberTone(num);
           };
 
           currentUtterance = utter;
           window.speechSynthesis.speak(utter);
 
-          if (voices.length > 0 && !hasAnyThaiVoice && fallbackNum !== null) {
-            setTimeout(() => {
-              if (!finished) playFallbackNumberTone(fallbackNum);
-            }, 120);
-          }
+          setTimeout(() => {
+            if (!didSpeak && !window.speechSynthesis.speaking) {
+              playFallbackNumberTone(num);
+            }
+          }, 350);
         } catch (err) {
           currentUtterance = null;
-          if (fallbackNum !== null) playFallbackNumberTone(fallbackNum);
+          playFallbackNumberTone(num);
         }
       };
 
@@ -1527,21 +1510,34 @@
         try {
           window.speechSynthesis.cancel();
         } catch (err) {}
-        speakRetryTimer = setTimeout(executeSpeak, 70);
+        speakRetryTimer = setTimeout(runSpeak, 80);
       } else {
-        executeSpeak();
+        runSpeak();
       }
     }
 
     function announceDrawnNumberFemale(num) {
       if (!soundEnabled) return;
-      speakThaiText("เลข " + numberToThaiWords(num), 1.18, 0.96, num);
+      speakThaiNumberDirect(num);
     }
 
     function announceBingoCheerVoice() {
       if (!soundEnabled) return;
       setTimeout(() => {
-        speakThaiText("เย้ บิงโกแล้ว!", 1.22, 1.02, null);
+        if (!("speechSynthesis" in window)) return;
+        try {
+          const voices = window.speechSynthesis.getVoices() || [];
+          const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
+          if (voices.length > 0 && thaiVoices.length === 0) return;
+          const utter = new SpeechSynthesisUtterance("เย้ บิงโกแล้ว");
+          utter.lang = "th-TH";
+          utter.pitch = 1.2;
+          utter.rate = 1.0;
+          utter.volume = 1.0;
+          const voice = pickFemaleThaiVoice();
+          if (voice) utter.voice = voice;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {}
       }, 260);
     }
 
@@ -2363,10 +2359,6 @@
 
       const existing = loadRoomStateFromStorage(cleanCode);
       roomState = existing || createDefaultRoomState(cleanCode);
-      lastAnnouncedLatest =
-        Array.isArray(roomState.drawn) && roomState.drawn.length > 0
-          ? roomState.drawn[roomState.drawn.length - 1]
-          : null;
 
       if (session && Array.isArray(session.board) && session.board.length === 25) {
         playerId = session.playerId;
@@ -2461,7 +2453,6 @@
       currentRole = "admin";
       currentRoom = code;
       lastAppliedSignature = "";
-      lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
       gachaBusy = false;
@@ -2524,7 +2515,6 @@
       currentRoom = "";
       playerId = "";
       lastAppliedSignature = "";
-      lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
       refreshResumeSessionPanel();
@@ -2610,7 +2600,6 @@
 
         const nextNum = pool.pop();
         drawn.push(nextNum);
-        lastAnnouncedLatest = nextNum;
 
         const next = {
           ...roomState,
@@ -2624,7 +2613,7 @@
           if (soundEnabled) {
             announceDrawnNumberFemale(nextNum);
           }
-        }, 420);
+        }, 450);
 
         gachaBusy = false;
         updateGachaBtnState();
@@ -2636,7 +2625,6 @@
       clearGachaTimers();
       gachaBusy = false;
       drumSpinner.classList.remove("spinning", "slowing");
-      lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
       updateGachaBtnState();
@@ -2789,13 +2777,6 @@
 
     function handleAudioEventsForCurrentState() {
       if (!soundEnabled || !currentRole || !currentRoom) return;
-      const drawn = roomState.drawn || [];
-      const latest = drawn.length > 0 ? drawn[drawn.length - 1] : null;
-
-      if (latest !== null && latest !== lastAnnouncedLatest) {
-        lastAnnouncedLatest = latest;
-        playNumberAppearSound();
-      }
 
       if (roomState.winner && roomState.winner.name) {
         const wKey = roomState.winner.name + "|" + (roomState.winner.at || "");
