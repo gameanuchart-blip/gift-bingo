@@ -13,10 +13,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #2563eb;
       --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #ef4444;
     }
 
     * {
@@ -60,30 +57,6 @@
       font-size: 1.05rem;
     }
 
-    .company-logo-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.95);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .company-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .logo-fallback-txt {
-      color: #0f172a;
-      font-size: 0.78rem;
-      font-weight: 900;
-    }
-
     .brand-badge {
       background: linear-gradient(135deg, #2563eb, #06b6d4);
       color: #ffffff;
@@ -91,7 +64,6 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
     }
 
     .topbar-actions {
@@ -127,7 +99,7 @@
       border: none;
       border-radius: 12px;
       font-weight: 700;
-      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     button:active:not(:disabled) {
@@ -379,8 +351,8 @@
     }
 
     .latest-ball {
-      width: 84px;
-      height: 84px;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #fef08a, #f59e0b 58%, #b45309);
       border: 3px solid #fde68a;
@@ -394,14 +366,25 @@
     }
 
     .latest-ball small {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       opacity: 0.88;
     }
 
     .latest-ball span {
-      font-size: 1.85rem;
+      font-size: 1.8rem;
       font-weight: 900;
+    }
+
+    .spoken-word-badge {
+      margin-top: 8px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #e0f2fe;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
     }
 
     .ball-drop-bounce {
@@ -816,15 +799,6 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="company-logo-box" id="companyLogoBox">
-          <img
-            id="companyLogoImg"
-            src="https://www.jobbkk.com/upload/employer/07/D07/03BD07/images/244999.png?v=1787504003"
-            alt="BEST Company Logo"
-            referrerpolicy="no-referrer"
-          />
-          <span class="logo-fallback-txt hidden" id="companyLogoFallback">BEST</span>
-        </span>
         <span class="brand-badge">GIFT BINGO</span>
         <span>เกมบิงโกของขวัญปีใหม่</span>
       </div>
@@ -841,7 +815,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติพร้อมขานคำอ่านเลขภาษาไทยโดยตรง
+          กดหมุนกงล้อออกรางวัล กงล้อจะหมุนมีเสียงคลิก ชะลอหยุด และปล่อยลูกบอลหมายเลข 1–75 พร้อมขานคำอ่านภาษาไทยชัดเจน เช่น 13 อ่านว่า "สิบสาม" และ 65 อ่านว่า "หกสิบห้า"
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -917,6 +891,8 @@
               <span id="adminLatestNum">-</span>
             </div>
           </div>
+
+          <div class="spoken-word-badge" id="adminSpokenWord">คำอ่าน: -</div>
         </div>
 
         <p class="muted" style="text-align: center;" id="adminCountText">
@@ -1117,30 +1093,11 @@
     const CHANNEL_NAME = "gift_bingo_channel_v20";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
-    const companyLogoImg = document.getElementById("companyLogoImg");
-    const companyLogoFallback = document.getElementById("companyLogoFallback");
-    if (companyLogoImg && companyLogoFallback) {
-      companyLogoImg.addEventListener("error", () => {
-        companyLogoImg.classList.add("hidden");
-        companyLogoFallback.classList.remove("hidden");
-      });
-    }
-
     const LINE_PATTERNS = [
-      [0, 1, 2, 3, 4],
-      [5, 6, 7, 8, 9],
-      [10, 11, 12, 13, 14],
-      [15, 16, 17, 18, 19],
-      [20, 21, 22, 23, 24],
-      [0, 5, 10, 15, 20],
-      [1, 6, 11, 16, 21],
-      [2, 7, 12, 17, 22],
-      [3, 8, 13, 18, 23],
-      [4, 9, 14, 19, 24],
-      [0, 6, 12, 18, 24],
-      [4, 8, 12, 16, 20]
+      [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+      [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+      [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
     ];
-
     const FOUR_CORNERS_PATTERN = [0, 4, 20, 24];
     const INNER_RING_PATTERN = [6, 8, 16, 18];
 
@@ -1180,6 +1137,7 @@
     let currentUtterance = null;
     let speakRetryTimer = null;
 
+    // แปลงตัวเลข 1-75 เป็นคำอ่านภาษาไทยมาตรฐาน เช่น 13 -> "สิบสาม", 65 -> "หกสิบห้า"
     function numberToThaiWords(n) {
       const num = Number(n);
       if (!Number.isInteger(num) || num < 1 || num > 99) return String(n);
@@ -1202,12 +1160,8 @@
       if (!soundEnabled && !musicEnabled) return null;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -1216,17 +1170,14 @@
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
       osc.frequency.setValueAtTime(220, now);
       osc.frequency.exponentialRampToValueAtTime(82, now + 0.045);
-
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.12, now + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.05);
-
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
@@ -1238,48 +1189,19 @@
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
       const baseFreq = (265 + (spinStepIndex % 3) * 35) * pitchMultiplier;
       osc.frequency.setValueAtTime(baseFreq, now);
       osc.frequency.exponentialRampToValueAtTime(85 * pitchMultiplier, now + 0.032);
-
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.17 * intensity, now + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.036);
-
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.04);
-
-      const bufferSize = Math.floor(ctx.sampleRate * 0.045);
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
-      }
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = noiseBuffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1450 * pitchMultiplier, now);
-      filter.Q.setValueAtTime(2.2, now);
-
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.095 * intensity, now);
-      nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
-
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(ctx.destination);
-      noise.start(now);
-      noise.stop(now + 0.048);
-
       spinStepIndex += 1;
     }
 
@@ -1300,7 +1222,6 @@
       if (!soundEnabled) return;
       spinStepIndex = 0;
       playRealisticSpinClick(1.05, 1.05);
-
       spinAudioTimer = setInterval(() => {
         playRealisticSpinClick(1.0, 0.96 + Math.random() * 0.14);
       }, 72);
@@ -1331,13 +1252,11 @@
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-
       const impacts = [
         { offset: 0.0, freqStart: 480, freqEnd: 120, peak: 0.24, dur: 0.15 },
         { offset: 0.16, freqStart: 390, freqEnd: 145, peak: 0.15, dur: 0.11 },
         { offset: 0.28, freqStart: 310, freqEnd: 170, peak: 0.09, dur: 0.08 }
       ];
-
       impacts.forEach((imp) => {
         const t = now + imp.offset;
         const osc = ctx.createOscillator();
@@ -1345,11 +1264,9 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(imp.freqStart, t);
         osc.frequency.exponentialRampToValueAtTime(imp.freqEnd, t + imp.dur);
-
         gain.gain.setValueAtTime(0.001, t);
         gain.gain.linearRampToValueAtTime(imp.peak, t + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0008, t + imp.dur + 0.01);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(t);
@@ -1362,19 +1279,15 @@
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-
-      const chordNotes = [523.25, 659.25, 783.99, 1046.5];
-      chordNotes.forEach((freq, idx) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
         const startAt = now + idx * 0.075;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, startAt);
-
         gain.gain.setValueAtTime(0.001, startAt);
         gain.gain.linearRampToValueAtTime(0.15, startAt + 0.018);
         gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.42);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(startAt);
@@ -1388,18 +1301,15 @@
       if (!ctx) return;
       const now = ctx.currentTime;
       const baseFreq = 440 + ((Number(num) || 1) % 15) * 24;
-
       [baseFreq, baseFreq * 1.25].forEach((freq, idx) => {
         const t = now + idx * 0.09;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, t);
-
         gain.gain.setValueAtTime(0.001, t);
         gain.gain.linearRampToValueAtTime(0.14, t + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(t);
@@ -1411,31 +1321,18 @@
       if (!soundEnabled || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.getVoices();
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       } catch (err) {}
     }
 
-    function pickFemaleThaiVoice() {
+    function pickPleasantThaiVoice() {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return null;
-
       const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
       const pool = thaiVoices.length ? thaiVoices : voices;
-
-      const femaleKeywords = /(female|woman|girl|premwadee|achara|niwat|kanya|siri|google ไทย|thai female)/i;
-      const maleKeywords = /(male|man|boy|narong|somchai)/i;
-
-      const matchedFemale = pool.find((v) => femaleKeywords.test(v.name || ""));
-      if (matchedFemale) return matchedFemale;
-
-      if (thaiVoices.length) {
-        const nonMaleThai = thaiVoices.find((v) => !maleKeywords.test(v.name || ""));
-        return nonMaleThai || thaiVoices[0];
-      }
-      return null;
+      const pleasantKeywords = /(premwadee|achara|niwat|kanya|siri|google ไทย|thai|female)/i;
+      return pool.find((v) => pleasantKeywords.test(v.name || "")) || thaiVoices[0] || null;
     }
 
     function speakThaiNumberDirect(num) {
@@ -1454,13 +1351,10 @@
 
       const runSpeak = () => {
         try {
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
-
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
           const voices = window.speechSynthesis.getVoices() || [];
           const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
-          const voice = pickFemaleThaiVoice();
+          const voice = pickPleasantThaiVoice();
 
           if (voices.length > 0 && thaiVoices.length === 0) {
             playFallbackNumberTone(num);
@@ -1473,20 +1367,14 @@
 
           const utter = new SpeechSynthesisUtterance(spokenWord);
           utter.lang = "th-TH";
-          utter.pitch = 1.15;
-          utter.rate = 0.95;
+          utter.pitch = 1.08;
+          utter.rate = 0.94;
           utter.volume = 1.0;
-          if (voice) {
-            utter.voice = voice;
-          }
+          if (voice) utter.voice = voice;
 
           let didSpeak = false;
-          utter.onstart = () => {
-            didSpeak = true;
-          };
-          utter.onend = () => {
-            currentUtterance = null;
-          };
+          utter.onstart = () => { didSpeak = true; };
+          utter.onend = () => { currentUtterance = null; };
           utter.onerror = () => {
             currentUtterance = null;
             if (!didSpeak) playFallbackNumberTone(num);
@@ -1507,34 +1395,28 @@
       };
 
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (err) {}
+        try { window.speechSynthesis.cancel(); } catch (err) {}
         speakRetryTimer = setTimeout(runSpeak, 80);
       } else {
         runSpeak();
       }
     }
 
-    function announceDrawnNumberFemale(num) {
+    function announceDrawnNumber(num) {
       if (!soundEnabled) return;
       speakThaiNumberDirect(num);
     }
 
     function announceBingoCheerVoice() {
-      if (!soundEnabled) return;
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
       setTimeout(() => {
-        if (!("speechSynthesis" in window)) return;
         try {
-          const voices = window.speechSynthesis.getVoices() || [];
-          const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
-          if (voices.length > 0 && thaiVoices.length === 0) return;
-          const utter = new SpeechSynthesisUtterance("เย้ บิงโกแล้ว");
+          const utter = new SpeechSynthesisUtterance("ยินดีด้วย บิงโกแล้วครับ");
           utter.lang = "th-TH";
-          utter.pitch = 1.2;
-          utter.rate = 1.0;
+          utter.pitch = 1.12;
+          utter.rate = 0.98;
           utter.volume = 1.0;
-          const voice = pickFemaleThaiVoice();
+          const voice = pickPleasantThaiVoice();
           if (voice) utter.voice = voice;
           window.speechSynthesis.speak(utter);
         } catch (err) {}
@@ -1547,7 +1429,6 @@
       659.25, 783.99, 1046.50, 783.99,
       587.33, 659.25, 523.25, 392.00
     ];
-
     const BGM_BASS = [
       130.81, 0, 196.00, 0,
       146.83, 0, 220.00, 0,
@@ -1559,7 +1440,6 @@
       if (!soundEnabled || !musicEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx || ctx.state !== "running") return;
-
       const idx = bgmStep % BGM_MELODY.length;
       bgmStep += 1;
       const now = ctx.currentTime;
@@ -1570,11 +1450,9 @@
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(leadFreq, now);
-
         gain.gain.setValueAtTime(0.0005, now);
-        gain.gain.linearRampToValueAtTime(0.042, now + 0.04);
+        gain.gain.linearRampToValueAtTime(0.04, now + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
-
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
@@ -1587,11 +1465,9 @@
         const bGain = ctx.createGain();
         bOsc.type = "triangle";
         bOsc.frequency.setValueAtTime(bassFreq, now);
-
         bGain.gain.setValueAtTime(0.0005, now);
-        bGain.gain.linearRampToValueAtTime(0.048, now + 0.03);
+        bGain.gain.linearRampToValueAtTime(0.045, now + 0.03);
         bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
-
         bOsc.connect(bGain);
         bGain.connect(ctx.destination);
         bOsc.start(now);
@@ -1620,58 +1496,40 @@
         speakRetryTimer = null;
       }
       if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (err) {}
+        try { window.speechSynthesis.cancel(); } catch (err) {}
       }
     }
 
     function updateAudioButtonsUi() {
       const soundBtn = document.getElementById("soundToggleBtn");
       const musicBtn = document.getElementById("musicToggleBtn");
-
       if (soundBtn) {
-        if (soundEnabled) {
-          soundBtn.textContent = "เสียง: เปิด";
-          soundBtn.className = "btn-sound-on";
-        } else {
-          soundBtn.textContent = "เสียง: ปิด";
-          soundBtn.className = "btn-sound-off";
-        }
+        soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+        soundBtn.className = soundEnabled ? "btn-sound-on" : "btn-sound-off";
       }
-
       if (musicBtn) {
-        if (soundEnabled && musicEnabled) {
-          musicBtn.textContent = "เพลงคลอ: เปิด";
-          musicBtn.className = "btn-music-on";
-        } else {
-          musicBtn.textContent = "เพลงคลอ: ปิด";
-          musicBtn.className = "btn-music-off";
-        }
+        musicBtn.textContent = soundEnabled && musicEnabled ? "เพลงคลอ: เปิด" : "เพลงคลอ: ปิด";
+        musicBtn.className = soundEnabled && musicEnabled ? "btn-music-on" : "btn-music-off";
         musicBtn.disabled = !soundEnabled;
       }
     }
 
     if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
       window.speechSynthesis.addEventListener("voiceschanged", () => {
-        pickFemaleThaiVoice();
+        pickPleasantThaiVoice();
       });
     }
 
-    document.addEventListener(
-      "click",
-      (e) => {
-        const targetBtn = e.target && e.target.closest ? e.target.closest("button") : null;
-        if (!targetBtn || targetBtn.disabled) return;
-        if (targetBtn.id === "soundToggleBtn" || targetBtn.id === "musicToggleBtn") return;
-        if (soundEnabled || musicEnabled) {
-          ensureAudioContext();
-          if (soundEnabled && musicEnabled && !bgmTimer) startSoftBgm();
-          playButtonPressSound();
-        }
-      },
-      true
-    );
+    document.addEventListener("click", (e) => {
+      const targetBtn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!targetBtn || targetBtn.disabled) return;
+      if (targetBtn.id === "soundToggleBtn" || targetBtn.id === "musicToggleBtn") return;
+      if (soundEnabled || musicEnabled) {
+        ensureAudioContext();
+        if (soundEnabled && musicEnabled && !bgmTimer) startSoftBgm();
+        playButtonPressSound();
+      }
+    }, true);
 
     let currentRole = null;
     let currentRoom = "";
@@ -1688,7 +1546,6 @@
     let gachaBusy = false;
     let drumSpinTimeout = null;
     let drumSlowTimeout = null;
-
     let roomState = createDefaultRoomState("");
 
     function scheduleRender() {
@@ -1698,6 +1555,15 @@
         renderScheduled = false;
         renderAll();
       });
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
     function createDefaultRoomState(roomCode) {
@@ -1713,25 +1579,13 @@
       };
     }
 
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
     function generateScatteredBoard() {
       const picked = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1)).slice(0, 24);
       const cells = [];
       let pIdx = 0;
       for (let i = 0; i < 25; i++) {
-        if (i === 12) {
-          cells.push({ num: "FREE", isFree: true, marked: true });
-        } else {
-          cells.push({ num: picked[pIdx++], isFree: false, marked: false });
-        }
+        if (i === 12) cells.push({ num: "FREE", isFree: true, marked: true });
+        else cells.push({ num: picked[pIdx++], isFree: false, marked: false });
       }
       return cells;
     }
@@ -1758,17 +1612,14 @@
     function savePlayerSession() {
       if (currentRole !== "player" || !currentRoom || !playerId) return;
       try {
-        localStorage.setItem(
-          SESSION_KEY,
-          JSON.stringify({
-            room: String(currentRoom).toUpperCase(),
-            playerId,
-            playerName,
-            board: playerBoard,
-            autoMarkEnabled,
-            savedAt: Date.now()
-          })
-        );
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          room: String(currentRoom).toUpperCase(),
+          playerId,
+          playerName,
+          board: playerBoard,
+          autoMarkEnabled,
+          savedAt: Date.now()
+        }));
       } catch (err) {}
     }
 
@@ -1786,9 +1637,7 @@
     }
 
     function clearPlayerSession() {
-      try {
-        localStorage.removeItem(SESSION_KEY);
-      } catch (err) {}
+      try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
     }
 
     function buildDotSnapshot(board, matchedRuleLabel) {
@@ -1801,8 +1650,8 @@
       return {
         id: playerId,
         name: playerName || "ผู้เล่น",
-        dots: dots,
-        markedCount: markedCount,
+        dots,
+        markedCount,
         bingoRule: matchedRuleLabel || null,
         updatedAt: Date.now()
       };
@@ -1826,12 +1675,9 @@
         w: state.winner,
         t: state.updatedAt || Date.now()
       };
-      const json = JSON.stringify(payload);
-      const bytes = new TextEncoder().encode(json);
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
       let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return "GB1|" + btoa(bin);
     }
 
@@ -1841,26 +1687,21 @@
       const rawB64 = trimmed.startsWith("GB1|") ? trimmed.slice(4) : trimmed;
       const bin = atob(rawB64);
       const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) {
-        bytes[i] = bin.charCodeAt(i);
-      }
-      const json = new TextDecoder().decode(bytes);
-      const parsed = JSON.parse(json);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
       if (!parsed || !Array.isArray(parsed.d)) return null;
       const drawnClean = parsed.d
         .map((n) => Number(n))
         .filter((n) => Number.isInteger(n) && n >= 1 && n <= 75);
       const drawnSet = new Set(drawnClean);
-      const pool = shuffleArray(
-        Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !drawnSet.has(n))
-      );
+      const pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !drawnSet.has(n)));
       return {
         room: String(parsed.r || currentRoom || "0000").toUpperCase(),
         locked: Boolean(parsed.l),
         joinLocked: Boolean(parsed.jl),
         ruleMode: parsed.m || "lines_corners_inner",
         drawn: drawnClean,
-        pool: pool,
+        pool,
         winner: parsed.w || null,
         updatedAt: Number(parsed.t) || Date.now()
       };
@@ -1871,28 +1712,11 @@
       savePlayerSession();
       const cleanCode = String(currentRoom).trim().toUpperCase();
       const snap = buildDotSnapshot(playerBoard, getMatchedBingoRuleLabel());
-
-      playersMap = {
-        ...playersMap,
-        [playerId]: snap
-      };
-
-      try {
-        localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify(playersMap));
-      } catch (err) {}
-
-      set(ref(db, "rooms/" + cleanCode + "/players/" + playerId), snap).catch((err) => {
-        console.error("Player presence write error:", err);
-      });
-
+      playersMap = { ...playersMap, [playerId]: snap };
+      try { localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify(playersMap)); } catch (err) {}
+      set(ref(db, "rooms/" + cleanCode + "/players/" + playerId), snap).catch(() => {});
       if (channel) {
-        try {
-          channel.postMessage({
-            type: "PLAYER_PRESENCE_UPDATE",
-            room: cleanCode,
-            player: snap
-          });
-        } catch (err) {}
+        try { channel.postMessage({ type: "PLAYER_PRESENCE_UPDATE", room: cleanCode, player: snap }); } catch (err) {}
       }
     }
 
@@ -1902,21 +1726,10 @@
       const nextPlayers = { ...playersMap };
       delete nextPlayers[playerId];
       playersMap = nextPlayers;
-
-      try {
-        localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify(playersMap));
-      } catch (err) {}
-
+      try { localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify(playersMap)); } catch (err) {}
       remove(ref(db, "rooms/" + cleanCode + "/players/" + playerId)).catch(() => {});
-
       if (channel) {
-        try {
-          channel.postMessage({
-            type: "PLAYER_PRESENCE_REMOVE",
-            room: cleanCode,
-            playerId: playerId
-          });
-        } catch (err) {}
+        try { channel.postMessage({ type: "PLAYER_PRESENCE_REMOVE", room: cleanCode, playerId }); } catch (err) {}
       }
     }
 
@@ -1926,21 +1739,10 @@
       const nextPlayers = { ...playersMap };
       delete nextPlayers[targetId];
       playersMap = nextPlayers;
-
-      try {
-        localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify(playersMap));
-      } catch (err) {}
-
+      try { localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify(playersMap)); } catch (err) {}
       remove(ref(db, "rooms/" + cleanCode + "/players/" + targetId)).catch(() => {});
-
       if (channel) {
-        try {
-          channel.postMessage({
-            type: "PLAYER_PRESENCE_REMOVE",
-            room: cleanCode,
-            playerId: targetId
-          });
-        } catch (err) {}
+        try { channel.postMessage({ type: "PLAYER_PRESENCE_REMOVE", room: cleanCode, playerId: targetId }); } catch (err) {}
       }
       scheduleRender();
     }
@@ -1949,20 +1751,10 @@
       if (currentRole !== "admin" || !currentRoom) return;
       const cleanCode = String(currentRoom).trim().toUpperCase();
       playersMap = {};
-
-      try {
-        localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify({}));
-      } catch (err) {}
-
+      try { localStorage.setItem(playersStorageKey(cleanCode), JSON.stringify({})); } catch (err) {}
       remove(ref(db, "rooms/" + cleanCode + "/players")).catch(() => {});
-
       if (channel) {
-        try {
-          channel.postMessage({
-            type: "PLAYER_PRESENCE_CLEAR",
-            room: cleanCode
-          });
-        } catch (err) {}
+        try { channel.postMessage({ type: "PLAYER_PRESENCE_CLEAR", room: cleanCode }); } catch (err) {}
       }
       scheduleRender();
     }
@@ -1972,45 +1764,34 @@
       if (!code) return;
       const cleanCode = String(code).trim().toUpperCase();
       activeDbRef = ref(db, "rooms/" + cleanCode);
-
-      onValue(
-        activeDbRef,
-        (snapshot) => {
-          if (!snapshot.exists()) {
-            playersMap = {};
-            scheduleRender();
-            return;
-          }
-          const val = snapshot.val();
-          const drawnList = Array.isArray(val.drawn) ? val.drawn : [];
-          const drawnSet = new Set(drawnList);
-          const poolList = Array.isArray(val.pool)
-            ? val.pool
-            : shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !drawnSet.has(n)));
-
-          const nextPlayers = val.players && typeof val.players === "object" ? val.players : {};
-          const playersChanged = JSON.stringify(nextPlayers) !== JSON.stringify(playersMap);
-          playersMap = nextPlayers;
-
-          const stateChanged = applyIncomingRoomState({
-            room: cleanCode,
-            locked: Boolean(val.locked),
-            joinLocked: Boolean(val.joinLocked),
-            ruleMode: val.ruleMode || "lines_corners_inner",
-            drawn: drawnList,
-            pool: poolList,
-            winner: val.winner || null,
-            updatedAt: Number(val.updatedAt) || Date.now()
-          });
-
-          if (!stateChanged && playersChanged) {
-            scheduleRender();
-          }
-        },
-        (err) => {
-          console.error("Realtime listener error:", err);
+      onValue(activeDbRef, (snapshot) => {
+        if (!snapshot.exists()) {
+          playersMap = {};
+          scheduleRender();
+          return;
         }
-      );
+        const val = snapshot.val();
+        const drawnList = Array.isArray(val.drawn) ? val.drawn : [];
+        const drawnSet = new Set(drawnList);
+        const poolList = Array.isArray(val.pool)
+          ? val.pool
+          : shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !drawnSet.has(n)));
+        const nextPlayers = val.players && typeof val.players === "object" ? val.players : {};
+        const playersChanged = JSON.stringify(nextPlayers) !== JSON.stringify(playersMap);
+        playersMap = nextPlayers;
+
+        const stateChanged = applyIncomingRoomState({
+          room: cleanCode,
+          locked: Boolean(val.locked),
+          joinLocked: Boolean(val.joinLocked),
+          ruleMode: val.ruleMode || "lines_corners_inner",
+          drawn: drawnList,
+          pool: poolList,
+          winner: val.winner || null,
+          updatedAt: Number(val.updatedAt) || Date.now()
+        });
+        if (!stateChanged && playersChanged) scheduleRender();
+      });
     }
 
     function detachRoomRealtimeListener() {
@@ -2029,15 +1810,13 @@
 
       const key = roomStorageKey(nextState.room);
       const syncCode = encodeSyncCode(nextState);
-
-      const sig = JSON.stringify({
+      lastAppliedSignature = JSON.stringify({
         l: Boolean(nextState.locked),
         jl: Boolean(nextState.joinLocked),
         m: nextState.ruleMode,
         d: nextState.drawn || [],
         w: nextState.winner || null
       });
-      lastAppliedSignature = sig;
 
       const cleanCode = String(nextState.room || "").trim().toUpperCase();
       if (cleanCode) {
@@ -2051,7 +1830,6 @@
           winner: nextState.winner || null,
           updatedAt: nextState.updatedAt
         }).catch(() => {});
-
         set(ref(db, "rooms/" + cleanCode + "/locked"), Boolean(nextState.locked)).catch(() => {});
         set(ref(db, "rooms/" + cleanCode + "/joinLocked"), Boolean(nextState.joinLocked)).catch(() => {});
         set(ref(db, "rooms/" + cleanCode + "/ruleMode"), nextState.ruleMode).catch(() => {});
@@ -2066,32 +1844,10 @@
         localStorage.setItem(key + "_sync", syncCode);
       } catch (err) {}
 
-      const msg = {
-        type: "ROOM_STATE_UPDATE",
-        room: nextState.room,
-        state: nextState,
-        syncCode: syncCode
-      };
-
+      const msg = { type: "ROOM_STATE_UPDATE", room: nextState.room, state: nextState, syncCode };
       if (channel) {
-        try {
-          channel.postMessage(msg);
-        } catch (err) {}
+        try { channel.postMessage(msg); } catch (err) {}
       }
-
-      try {
-        window.postMessage(msg, "*");
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage(msg, "*");
-        }
-        if (window.top && window.top !== window) {
-          window.top.postMessage(msg, "*");
-        }
-        if (window.opener && !window.opener.closed) {
-          window.opener.postMessage(msg, "*");
-        }
-      } catch (err) {}
-
       scheduleRender();
     }
 
@@ -2101,11 +1857,10 @@
         const raw = localStorage.getItem(roomStorageKey(code));
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.drawn)) {
-          return parsed;
-        }
-      } catch (err) {}
-      return null;
+        return parsed && Array.isArray(parsed.drawn) ? parsed : null;
+      } catch (err) {
+        return null;
+      }
     }
 
     function loadPlayersFromStorage(code) {
@@ -2115,24 +1870,16 @@
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (err) {}
-      return {};
+      } catch (err) {
+        return {};
+      }
     }
 
     function applyIncomingRoomState(incoming) {
       if (!incoming || !incoming.room) return false;
-      if (currentRoom && String(incoming.room).toUpperCase() !== String(currentRoom).toUpperCase()) {
-        return false;
-      }
-
+      if (currentRoom && String(incoming.room).toUpperCase() !== String(currentRoom).toUpperCase()) return false;
       const incomingUpdated = Number(incoming.updatedAt) || 0;
-      if (
-        currentRole === "admin" &&
-        lastLocalWriteAt > 0 &&
-        incomingUpdated < lastLocalWriteAt
-      ) {
-        return false;
-      }
+      if (currentRole === "admin" && lastLocalWriteAt > 0 && incomingUpdated < lastLocalWriteAt) return false;
 
       const sig = JSON.stringify({
         l: Boolean(incoming.locked),
@@ -2155,9 +1902,7 @@
         updatedAt: incomingUpdated || Date.now()
       };
 
-      try {
-        localStorage.setItem(roomStorageKey(roomState.room), JSON.stringify(roomState));
-      } catch (err) {}
+      try { localStorage.setItem(roomStorageKey(roomState.room), JSON.stringify(roomState)); } catch (err) {}
 
       if (currentRole === "player") {
         const drawnSet = new Set(roomState.drawn);
@@ -2170,18 +1915,14 @@
           }
           return cell;
         });
-
         const autoMarkedBoard = applyAutoMarksToBoard(nextBoard, roomState.drawn);
         if (autoMarkedBoard !== nextBoard) {
           boardChanged = true;
           nextBoard = autoMarkedBoard;
         }
         playerBoard = nextBoard;
-
         savePlayerSession();
-        if (boardChanged) {
-          syncPlayerPresenceToRoom();
-        }
+        if (boardChanged) syncPlayerPresenceToRoom();
       }
 
       scheduleRender();
@@ -2192,16 +1933,10 @@
       channel.onmessage = (event) => {
         const data = event.data;
         if (!data || !data.room) return;
-        if (currentRoom && String(data.room).toUpperCase() !== String(currentRoom).toUpperCase()) {
-          return;
-        }
-        if (data.type === "ROOM_STATE_UPDATE" && data.state) {
-          applyIncomingRoomState(data.state);
-        } else if (data.type === "PLAYER_PRESENCE_UPDATE" && data.player && data.player.id) {
-          playersMap = {
-            ...playersMap,
-            [data.player.id]: data.player
-          };
+        if (currentRoom && String(data.room).toUpperCase() !== String(currentRoom).toUpperCase()) return;
+        if (data.type === "ROOM_STATE_UPDATE" && data.state) applyIncomingRoomState(data.state);
+        else if (data.type === "PLAYER_PRESENCE_UPDATE" && data.player && data.player.id) {
+          playersMap = { ...playersMap, [data.player.id]: data.player };
           scheduleRender();
         } else if (data.type === "PLAYER_PRESENCE_REMOVE" && data.playerId) {
           const next = { ...playersMap };
@@ -2214,32 +1949,6 @@
         }
       };
     }
-
-    window.addEventListener("storage", (event) => {
-      if (!currentRoom || !event.key) return;
-      const cleanCode = String(currentRoom).trim().toUpperCase();
-      if (event.key === roomStorageKey(cleanCode) && event.newValue) {
-        try {
-          const parsed = JSON.parse(event.newValue);
-          applyIncomingRoomState(parsed);
-        } catch (err) {}
-      } else if (event.key === playersStorageKey(cleanCode) && event.newValue) {
-        try {
-          const parsed = JSON.parse(event.newValue);
-          if (parsed && typeof parsed === "object") {
-            playersMap = parsed;
-            scheduleRender();
-          }
-        } catch (err) {}
-      }
-    });
-
-    window.addEventListener("message", (event) => {
-      const data = event.data;
-      if (data && data.type === "ROOM_STATE_UPDATE" && data.state) {
-        applyIncomingRoomState(data.state);
-      }
-    });
 
     window.addEventListener("beforeunload", () => {
       savePlayerSession();
@@ -2272,6 +1981,7 @@
     const drumSpinner = document.getElementById("drumSpinner");
     const adminLatestBall = document.getElementById("adminLatestBall");
     const adminLatestNum = document.getElementById("adminLatestNum");
+    const adminSpokenWord = document.getElementById("adminSpokenWord");
     const adminCountText = document.getElementById("adminCountText");
     const adminGachaDrawBtn = document.getElementById("adminGachaDrawBtn");
     const adminLockStartBtn = document.getElementById("adminLockStartBtn");
@@ -2324,14 +2034,11 @@
       if (!roomCode) return;
       const inviteUrl = buildInviteUrl(roomCode);
       inviteLinkText.textContent = inviteUrl;
-      inviteQrImg.src =
-        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" +
-        encodeURIComponent(inviteUrl);
+      inviteQrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" + encodeURIComponent(inviteUrl);
     }
 
     function applyRoomFromQueryIfPresent() {
-      const params = new URLSearchParams(window.location.search);
-      const queryRoom = (params.get("room") || "").trim().toUpperCase();
+      const queryRoom = (new URLSearchParams(window.location.search).get("room") || "").trim().toUpperCase();
       if (!queryRoom) return;
       joinRoomInput.value = queryRoom;
       joinRoomInput.readOnly = true;
@@ -2342,8 +2049,7 @@
       const session = loadPlayerSession(queryRoom || null);
       if (session && session.room) {
         resumeSessionBox.classList.remove("hidden");
-        resumeSessionText.textContent =
-          "พบกระดานเดิม: ห้อง " + session.room + " (" + (session.playerName || "ผู้เล่น") + ")";
+        resumeSessionText.textContent = "พบกระดานเดิม: ห้อง " + session.room + " (" + (session.playerName || "ผู้เล่น") + ")";
       } else {
         resumeSessionBox.classList.add("hidden");
       }
@@ -2357,9 +2063,7 @@
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
 
-      const existing = loadRoomStateFromStorage(cleanCode);
-      roomState = existing || createDefaultRoomState(cleanCode);
-
+      roomState = loadRoomStateFromStorage(cleanCode) || createDefaultRoomState(cleanCode);
       if (session && Array.isArray(session.board) && session.board.length === 25) {
         playerId = session.playerId;
         playerName = (customName || session.playerName || "ผู้เล่น").trim();
@@ -2381,31 +2085,20 @@
 
     function clearGachaTimers() {
       stopSpinAudioLoop();
-      if (drumSpinTimeout) {
-        clearTimeout(drumSpinTimeout);
-        drumSpinTimeout = null;
-      }
-      if (drumSlowTimeout) {
-        clearTimeout(drumSlowTimeout);
-        drumSlowTimeout = null;
-      }
+      if (drumSpinTimeout) { clearTimeout(drumSpinTimeout); drumSpinTimeout = null; }
+      if (drumSlowTimeout) { clearTimeout(drumSlowTimeout); drumSlowTimeout = null; }
     }
 
     function updateGachaBtnState() {
       adminGachaDrawBtn.disabled = gachaBusy;
-      adminGachaDrawBtn.textContent = gachaBusy
-        ? "กงล้อกำลังหมุน..."
-        : "หมุนกงล้อออกรางวัล";
+      adminGachaDrawBtn.textContent = gachaBusy ? "กงล้อกำลังหมุน..." : "หมุนกงล้อออกรางวัล";
     }
 
     musicToggleBtn.addEventListener("click", () => {
       if (!soundEnabled) return;
       musicEnabled = !musicEnabled;
-      try {
-        localStorage.setItem(MUSIC_PREF_KEY, musicEnabled ? "1" : "0");
-      } catch (err) {}
+      try { localStorage.setItem(MUSIC_PREF_KEY, musicEnabled ? "1" : "0"); } catch (err) {}
       updateAudioButtonsUi();
-
       if (musicEnabled) {
         ensureAudioContext();
         playButtonPressSound();
@@ -2417,11 +2110,8 @@
 
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
-      try {
-        localStorage.setItem(SOUND_PREF_KEY, soundEnabled ? "1" : "0");
-      } catch (err) {}
+      try { localStorage.setItem(SOUND_PREF_KEY, soundEnabled ? "1" : "0"); } catch (err) {}
       updateAudioButtonsUi();
-
       if (soundEnabled) {
         ensureAudioContext();
         playButtonPressSound();
@@ -2431,9 +2121,7 @@
       }
     });
 
-    clearAllPlayersBtn.addEventListener("click", () => {
-      adminClearAllPlayers();
-    });
+    clearAllPlayersBtn.addEventListener("click", () => adminClearAllPlayers());
 
     function gen4Code() {
       return String(Math.floor(1000 + Math.random() * 9000));
@@ -2459,8 +2147,7 @@
       clearGachaTimers();
       warmUpSpeechEngine();
       playersMap = loadPlayersFromStorage(code);
-      const existing = loadRoomStateFromStorage(code);
-      const initial = existing || createDefaultRoomState(code);
+      const initial = loadRoomStateFromStorage(code) || createDefaultRoomState(code);
       initial.room = code;
       initial.ruleMode = initial.ruleMode || "lines_corners_inner";
       if (soundEnabled && musicEnabled) startSoftBgm();
@@ -2483,19 +2170,10 @@
       const name = (playerNameInput.value || "ผู้เล่น").trim();
       const localRoom = loadRoomStateFromStorage(code);
       const existingSession = loadPlayerSession(code);
-      const isReturningPlayer =
-        Boolean(existingSession && existingSession.playerId) ||
-        Boolean(
-          existingSession &&
-            playersMap &&
-            Object.values(playersMap).some((p) => p && p.id === existingSession.playerId)
-        );
+      const isReturningPlayer = Boolean(existingSession && existingSession.playerId);
 
-      if (roomState.room === code && roomState.joinLocked && !isReturningPlayer) {
-        alert("ห้องนี้ถูกแอดมินล็อกรับผู้เล่นใหม่แล้วครับ");
-        return;
-      }
-      if (localRoom && localRoom.joinLocked && !isReturningPlayer) {
+      if ((roomState.room === code && roomState.joinLocked && !isReturningPlayer) ||
+          (localRoom && localRoom.joinLocked && !isReturningPlayer)) {
         alert("ห้องนี้ถูกแอดมินล็อกรับผู้เล่นใหม่แล้วครับ");
         return;
       }
@@ -2522,35 +2200,19 @@
     });
 
     adminRuleSelect.addEventListener("change", () => {
-      const next = {
-        ...roomState,
-        ruleMode: adminRuleSelect.value
-      };
-      saveAndBroadcastRoomState(next);
+      saveAndBroadcastRoomState({ ...roomState, ruleMode: adminRuleSelect.value });
     });
 
     adminLockStartBtn.addEventListener("click", () => {
-      const next = {
-        ...roomState,
-        locked: true
-      };
-      saveAndBroadcastRoomState(next);
+      saveAndBroadcastRoomState({ ...roomState, locked: true });
     });
 
     adminUnlockBtn.addEventListener("click", () => {
-      const next = {
-        ...roomState,
-        locked: false
-      };
-      saveAndBroadcastRoomState(next);
+      saveAndBroadcastRoomState({ ...roomState, locked: false });
     });
 
     adminToggleJoinLockBtn.addEventListener("click", () => {
-      const next = {
-        ...roomState,
-        joinLocked: !Boolean(roomState.joinLocked)
-      };
-      saveAndBroadcastRoomState(next);
+      saveAndBroadcastRoomState({ ...roomState, joinLocked: !Boolean(roomState.joinLocked) });
     });
 
     copyInviteLinkBtn.addEventListener("click", async () => {
@@ -2558,9 +2220,7 @@
       try {
         await navigator.clipboard.writeText(urlText);
         copyInviteLinkBtn.textContent = "คัดลอกลิงก์แล้ว!";
-        setTimeout(() => {
-          copyInviteLinkBtn.textContent = "คัดลอกลิงก์เชิญ";
-        }, 1400);
+        setTimeout(() => { copyInviteLinkBtn.textContent = "คัดลอกลิงก์เชิญ"; }, 1400);
       } catch (err) {
         alert("ลิงก์เชิญ: " + urlText);
       }
@@ -2593,7 +2253,6 @@
 
         let pool = Array.isArray(roomState.pool) ? roomState.pool.slice() : [];
         const drawn = Array.isArray(roomState.drawn) ? roomState.drawn.slice() : [];
-
         if (pool.length === 0) {
           pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1));
         }
@@ -2604,16 +2263,14 @@
         const next = {
           ...roomState,
           locked: true,
-          drawn: drawn,
-          pool: pool
+          drawn,
+          pool
         };
 
         playBallDropSound();
         setTimeout(() => {
-          if (soundEnabled) {
-            announceDrawnNumberFemale(nextNum);
-          }
-        }, 450);
+          if (soundEnabled) announceDrawnNumber(nextNum);
+        }, 420);
 
         gachaBusy = false;
         updateGachaBtnState();
@@ -2628,22 +2285,17 @@
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
       updateGachaBtnState();
-      const next = {
+      saveAndBroadcastRoomState({
         ...createDefaultRoomState(currentRoom),
         ruleMode: roomState.ruleMode || "lines_corners_inner",
         locked: false,
         joinLocked: Boolean(roomState.joinLocked)
-      };
-      saveAndBroadcastRoomState(next);
+      });
     });
 
     clearWinnerBtn.addEventListener("click", () => {
       lastAnnouncedWinnerKey = "";
-      const next = {
-        ...roomState,
-        winner: null
-      };
-      saveAndBroadcastRoomState(next);
+      saveAndBroadcastRoomState({ ...roomState, winner: null });
     });
 
     copySyncCodeBtn.addEventListener("click", async () => {
@@ -2651,12 +2303,9 @@
       try {
         await navigator.clipboard.writeText(text);
         copySyncCodeBtn.textContent = "คัดลอกแล้ว!";
-        setTimeout(() => {
-          copySyncCodeBtn.textContent = "คัดลอกรหัสซิงก์";
-        }, 1400);
+        setTimeout(() => { copySyncCodeBtn.textContent = "คัดลอกรหัสซิงก์"; }, 1400);
       } catch (err) {
         playerSyncInput.value = text;
-        alert("คัดลอกรหัสแล้ว สามารถนำไปวางฝั่งผู้เล่นได้เลยครับ");
       }
     });
 
@@ -2698,16 +2347,9 @@
       const checkInner = () => INNER_RING_PATTERN.every((idx) => isCellValidMarked(idx));
       const checkLines = () => LINE_PATTERNS.some((line) => line.every((idx) => isCellValidMarked(idx)));
 
-      if (mode === "corners_only") {
-        return checkCorners() ? "4 มุม (แบบที่ 5)" : null;
-      }
-      if (mode === "inner_only") {
-        return checkInner() ? "วงใน (แบบที่ 6)" : null;
-      }
-      if (mode === "lines_only") {
-        return checkLines() ? "แถว/คอลัมน์/แนวทแยง" : null;
-      }
-
+      if (mode === "corners_only") return checkCorners() ? "4 มุม (แบบที่ 5)" : null;
+      if (mode === "inner_only") return checkInner() ? "วงใน (แบบที่ 6)" : null;
+      if (mode === "lines_only") return checkLines() ? "แถว/คอลัมน์/แนวทแยง" : null;
       if (checkCorners()) return "4 มุม (แบบที่ 5)";
       if (checkInner()) return "วงใน (แบบที่ 6)";
       if (checkLines()) return "แถว/คอลัมน์/แนวทแยง";
@@ -2755,15 +2397,14 @@
         setToast("ยังไม่ครบเงื่อนไขบิงโกที่เลขออกจริง");
         return;
       }
-      const next = {
+      saveAndBroadcastRoomState({
         ...roomState,
         winner: {
           name: playerName || "ผู้เล่น",
           rule: matchedLabel,
           at: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
         }
-      };
-      saveAndBroadcastRoomState(next);
+      });
       syncPlayerPresenceToRoom();
       setToast("ส่งสัญญาณ BINGO (" + matchedLabel + ") ไปที่หน้าจอแอดมินแล้ว!");
     });
@@ -2777,7 +2418,6 @@
 
     function handleAudioEventsForCurrentState() {
       if (!soundEnabled || !currentRole || !currentRoom) return;
-
       if (roomState.winner && roomState.winner.name) {
         const wKey = roomState.winner.name + "|" + (roomState.winner.at || "");
         if (wKey !== lastAnnouncedWinnerKey) {
@@ -2804,8 +2444,7 @@
 
       lobbyView.classList.add("hidden");
       leaveBtn.classList.remove("hidden");
-      roomPill.textContent =
-        (currentRole === "admin" ? "แอดมิน • " : playerName + " • ") + "ห้อง " + currentRoom;
+      roomPill.textContent = (currentRole === "admin" ? "แอดมิน • " : playerName + " • ") + "ห้อง " + currentRoom;
       syncPill.textContent = roomState.locked ? "ล็อกกระดานแล้ว" : "เปิดสุ่มตาราง";
       syncPill.className = roomState.locked ? "pill locked" : "pill live";
 
@@ -2825,7 +2464,6 @@
     function renderAdminPlayersGrid() {
       const list = Object.values(playersMap || {}).filter((p) => p && p.name);
       list.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
-
       adminPlayersCountLabel.textContent = "ผู้เล่นในห้อง (" + list.length + " คน)";
       clearAllPlayersBtn.disabled = list.length === 0;
       adminPlayersGrid.innerHTML = "";
@@ -2841,7 +2479,6 @@
       list.forEach((p) => {
         const card = document.createElement("div");
         card.className = "player-mini-card" + (p.bingoRule ? " has-bingo" : "");
-
         const top = document.createElement("div");
         top.className = "player-mini-top";
 
@@ -2860,18 +2497,14 @@
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "btn-danger-sm";
-        delBtn.title = "ลบผู้เล่นคนนี้";
         delBtn.textContent = "ลบ";
         delBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if (p.id) {
-            adminRemoveSinglePlayer(p.id);
-          }
+          if (p.id) adminRemoveSinglePlayer(p.id);
         });
 
         meta.appendChild(countEl);
         meta.appendChild(delBtn);
-
         top.appendChild(nameEl);
         top.appendChild(meta);
         card.appendChild(top);
@@ -2879,15 +2512,12 @@
         const miniGrid = document.createElement("div");
         miniGrid.className = "mini-board-5x5";
         const dots = Array.isArray(p.dots) && p.dots.length === 25 ? p.dots : Array(25).fill("0");
-
         for (let i = 0; i < 25; i++) {
           const dot = document.createElement("div");
           const code = i === 12 ? "F" : dots[i];
-          dot.className =
-            "mini-dot" + (code === "F" ? " free" : code === "M" ? " marked" : "");
+          dot.className = "mini-dot" + (code === "F" ? " free" : code === "M" ? " marked" : "");
           miniGrid.appendChild(dot);
         }
-
         card.appendChild(miniGrid);
         adminPlayersGrid.appendChild(card);
       });
@@ -2903,9 +2533,7 @@
 
       adminRoomLabel.textContent = "ห้อง: " + currentRoom;
       adminRuleSelect.value = roomState.ruleMode || "lines_corners_inner";
-      adminLockStatus.textContent = roomState.locked
-        ? "สถานะ: ล็อกกระดานแล้ว"
-        : "สถานะ: ยังไม่ล็อกกระดาน";
+      adminLockStatus.textContent = roomState.locked ? "สถานะ: ล็อกกระดานแล้ว" : "สถานะ: ยังไม่ล็อกกระดาน";
       adminLockStatus.className = roomState.locked ? "pill locked" : "pill";
 
       adminToggleJoinLockBtn.textContent = roomState.joinLocked
@@ -2915,9 +2543,8 @@
 
       const isNewLatest = latest !== "-" && latest !== prevRenderedLatest;
       adminLatestNum.textContent = String(latest);
-      if (isNewLatest) {
-        triggerDropBounce(adminLatestBall);
-      }
+      adminSpokenWord.textContent = latest === "-" ? "คำอ่าน: -" : "คำอ่าน: " + numberToThaiWords(latest);
+      if (isNewLatest) triggerDropBounce(adminLatestBall);
 
       adminCountText.textContent = "ออกไปแล้ว " + drawn.length + " / 75 หมายเลข";
       adminSyncCodeBox.textContent = encodeSyncCode(roomState);
@@ -2925,8 +2552,7 @@
       if (roomState.winner && roomState.winner.name) {
         adminWinnerBanner.classList.remove("hidden");
         const ruleTxt = roomState.winner.rule ? " [" + roomState.winner.rule + "]" : "";
-        adminWinnerText.textContent =
-          "BINGO! ผู้ชนะ: " + roomState.winner.name + ruleTxt + " (เวลา " + roomState.winner.at + ")";
+        adminWinnerText.textContent = "BINGO! ผู้ชนะ: " + roomState.winner.name + ruleTxt + " (เวลา " + roomState.winner.at + ")";
       } else {
         adminWinnerBanner.classList.add("hidden");
       }
@@ -2942,7 +2568,7 @@
           const num = drawn[i];
           const chip = document.createElement("span");
           chip.className = i === drawn.length - 1 ? "chip latest" : "chip";
-          chip.textContent = String(num);
+          chip.textContent = num + " (" + numberToThaiWords(num) + ")";
           adminHistoryChips.appendChild(chip);
         }
       }
@@ -2968,15 +2594,11 @@
 
       const isNewLatest = latest !== "-" && latest !== prevRenderedLatest;
       playerLatestNum.textContent = String(latest);
-      if (isNewLatest) {
-        triggerDropBounce(playerNowBox);
-      }
+      if (isNewLatest) triggerDropBounce(playerNowBox);
 
       playerDrawnCount.textContent = "เลขที่ออกไปแล้ว (" + drawn.length + "/75)";
       playerRuleLabel.textContent = "กติกา: " + (RULE_LABELS[roomState.ruleMode] || RULE_LABELS.lines_corners_inner);
-      playerBoardLockLabel.textContent = roomState.locked
-        ? "ล็อกกระดานแล้ว (ห้ามเปลี่ยน)"
-        : "สุ่มตารางได้";
+      playerBoardLockLabel.textContent = roomState.locked ? "ล็อกกระดานแล้ว (ห้ามเปลี่ยน)" : "สุ่มตารางได้";
 
       playerAutoMarkBtn.textContent = autoMarkEnabled ? "ติ๊กอัตโนมัติ: เปิด" : "ติ๊กอัตโนมัติ: ปิด";
       playerAutoMarkBtn.className = autoMarkEnabled ? "btn-emerald" : "btn-ghost";
@@ -2985,8 +2607,7 @@
       if (roomState.winner && roomState.winner.name) {
         playerWinnerBanner.classList.remove("hidden");
         const ruleTxt = roomState.winner.rule ? " (" + roomState.winner.rule + ")" : "";
-        playerWinnerText.textContent =
-          "มีผู้บิงโกแล้ว: " + roomState.winner.name + ruleTxt + " (" + roomState.winner.at + ")";
+        playerWinnerText.textContent = "มีผู้บิงโกแล้ว: " + roomState.winner.name + ruleTxt + " (" + roomState.winner.at + ")";
       } else {
         playerWinnerBanner.classList.add("hidden");
       }
@@ -3013,13 +2634,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         const isDrawn = cell.isFree || drawnSet.has(cell.num);
-
-        btn.className =
-          "b-cell" +
-          (cell.isFree ? " free" : "") +
-          (cell.marked ? " marked" : "") +
-          (!isDrawn ? " undrawn-hint" : "");
-
+        btn.className = "b-cell" + (cell.isFree ? " free" : "") + (cell.marked ? " marked" : "") + (!isDrawn ? " undrawn-hint" : "");
         btn.textContent = cell.isFree ? "FREE" : String(cell.num);
 
         btn.addEventListener("click", () => {
@@ -3032,11 +2647,7 @@
             return;
           }
           playerBoard[idx] = { ...cell, marked: !cell.marked };
-          setToast(
-            !cell.marked
-              ? "ติ๊กเลข " + cell.num + " เรียบร้อยแล้ว"
-              : "ยกเลิกติ๊กเลข " + cell.num + " แล้ว"
-          );
+          setToast(!cell.marked ? "ติ๊กเลข " + cell.num + " เรียบร้อยแล้ว" : "ยกเลิกติ๊กเลข " + cell.num + " แล้ว");
           syncPlayerPresenceToRoom();
           scheduleRender();
         });
@@ -3044,11 +2655,8 @@
         playerGrid.appendChild(btn);
       });
 
-      if (hasValidBingoLine()) {
-        callBingoBtn.classList.remove("hidden");
-      } else {
-        callBingoBtn.classList.add("hidden");
-      }
+      if (hasValidBingoLine()) callBingoBtn.classList.remove("hidden");
+      else callBingoBtn.classList.add("hidden");
 
       prevRenderedLatest = latest;
     }
