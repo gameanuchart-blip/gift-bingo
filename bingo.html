@@ -3,110 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gift Bingo Party — เกมบิงโกของขวัญปีใหม่</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Gift Bingo - เกมบิงโกของขวัญปีใหม่</title>
   <style>
     :root {
-      --bg-0: #06142b;
-      --bg-1: #0b2247;
-      --bg-2: #123366;
-      --card: rgba(11, 31, 63, 0.92);
-      --card-border: rgba(96, 165, 250, 0.28);
+      --bg: #041024;
+      --card: rgba(10, 29, 60, 0.92);
+      --card-border: rgba(147, 197, 253, 0.24);
       --text: #f8fafc;
       --muted: #93c5fd;
-      --accent: #f59e0b;
-      --accent-2: #fbbf24;
-      --royal: #2563eb;
       --sky: #38bdf8;
-      --emerald: #10b981;
-      --crimson: #ef4444;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
       min-height: 100dvh;
-      font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.22), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.3), transparent 42%),
-        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(239, 68, 68, 0.14), transparent 45%),
+        var(--bg);
       color: var(--text);
+      padding: 12px;
     }
 
     .app {
-      width: 100%;
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 14px;
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 10px 16px;
-      box-shadow: 0 10px 28px rgba(2, 10, 26, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(2, 10, 26, 0.35);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
 
     .company-logo-box {
-      background: #ffffff;
-      border: 2px solid rgba(147, 197, 253, 0.75);
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      padding: 4px 10px;
+      background: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(2, 10, 26, 0.35);
-      min-height: 40px;
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
     .company-logo-box img {
-      height: 32px;
-      width: auto;
-      display: block;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
     .logo-fallback-txt {
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: #1e3a8a;
-      letter-spacing: 0.04em;
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 900;
     }
 
     .brand-badge {
-      background: linear-gradient(135deg, var(--sky), var(--royal));
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
       color: #ffffff;
-      font-weight: 800;
-      font-size: 0.76rem;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      letter-spacing: 0.03em;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
     }
 
     .topbar-actions {
@@ -117,58 +100,46 @@
     }
 
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: rgba(15, 42, 84, 0.9);
-      border: 1px solid rgba(147, 197, 253, 0.28);
-      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(15, 42, 84, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      color: #dbeafe;
     }
 
     .pill.live {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.48);
-      color: #bae6fd;
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
     }
 
     .pill.locked {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.65);
       color: #fde68a;
     }
 
-    button, input, select {
-      font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
-    }
-
     button {
-      cursor: pointer;
-      border: 1px solid transparent;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
       border-radius: 12px;
       padding: 9px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      border: 1px solid transparent;
       color: var(--text);
-      background: var(--bg-2);
-      transition: transform 0.08s ease, opacity 0.12s ease, background 0.12s ease;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translateY(-1px);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     button:active:not(:disabled) {
-      transform: translateY(1px) scale(0.985);
+      transform: scale(0.98);
     }
 
     button:disabled {
-      opacity: 0.48;
+      opacity: 0.5;
       cursor: not-allowed;
-      transform: none;
     }
 
     .btn-primary {
@@ -947,7 +918,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติ
+          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติพร้อมขานเลข
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1216,11 +1187,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v15_";
+    const STORAGE_PREFIX = "gift_bingo_room_v18_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v15";
+    const CHANNEL_NAME = "gift_bingo_channel_v18";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const companyLogoImg = document.getElementById("companyLogoImg");
@@ -1533,15 +1504,18 @@
       return null;
     }
 
-    function speakThaiText(text, pitch = 1.2, rate = 1.0) {
+    function speakThaiText(text, pitch = 1.18, rate = 0.98) {
       if (!soundEnabled || !("speechSynthesis" in window)) return;
       try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "th-TH";
         utter.pitch = pitch;
         utter.rate = rate;
-        utter.volume = 0.95;
+        utter.volume = 1.0;
         const voice = pickFemaleThaiVoice();
         if (voice) {
           utter.voice = voice;
@@ -1551,15 +1525,15 @@
     }
 
     function announceDrawnNumberFemale(num) {
-      if (!soundEnabled || currentRole !== "admin") return;
-      speakThaiText(numberToThaiWords(num), 1.22, 1.0);
+      if (!soundEnabled) return;
+      speakThaiText("เลข " + numberToThaiWords(num), 1.2, 0.98);
     }
 
     function announceBingoCheerVoice() {
       if (!soundEnabled) return;
       setTimeout(() => {
         speakThaiText("เย้ บิงโกแล้ว!", 1.24, 1.05);
-      }, 240);
+      }, 260);
     }
 
     const BGM_MELODY = [
@@ -2629,6 +2603,11 @@
         };
 
         playBallDropSound();
+        setTimeout(() => {
+          if (soundEnabled) {
+            announceDrawnNumberFemale(nextNum);
+          }
+        }, 380);
         gachaBusy = false;
         updateGachaBtnState();
         saveAndBroadcastRoomState(next);
