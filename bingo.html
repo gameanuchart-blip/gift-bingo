@@ -12,8 +12,8 @@
       --bg-0: #06142b;
       --bg-1: #0b2247;
       --bg-2: #123366;
-      --card: rgba(11, 31, 63, 0.9);
-      --card-border: rgba(96, 165, 250, 0.25);
+      --card: rgba(11, 31, 63, 0.92);
+      --card-border: rgba(96, 165, 250, 0.28);
       --text: #f8fafc;
       --muted: #93c5fd;
       --accent: #f59e0b;
@@ -35,8 +35,8 @@
       min-height: 100dvh;
       font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.2), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.28), transparent 42%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.3), transparent 42%),
         linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
       color: var(--text);
     }
@@ -75,13 +75,14 @@
 
     .company-logo-box {
       background: #ffffff;
-      border: 2px solid rgba(147, 197, 253, 0.7);
+      border: 2px solid rgba(147, 197, 253, 0.75);
       border-radius: 10px;
       padding: 4px 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 12px rgba(2, 10, 26, 0.35);
+      min-height: 40px;
     }
 
     .company-logo-box img {
@@ -89,6 +90,13 @@
       width: auto;
       display: block;
       object-fit: contain;
+    }
+
+    .logo-fallback-txt {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+      letter-spacing: 0.04em;
     }
 
     .brand-badge {
@@ -158,7 +166,7 @@
     }
 
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.45;
       cursor: not-allowed;
       transform: none;
     }
@@ -169,10 +177,11 @@
       border-color: rgba(147, 197, 253, 0.4);
     }
 
-    .btn-lever {
+    .btn-gacha {
       background: linear-gradient(135deg, #f59e0b, #ef4444);
       color: #ffffff;
-      border-color: rgba(254, 240, 138, 0.55);
+      border: 2px solid #fde047;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.35);
     }
 
     .btn-emerald {
@@ -321,33 +330,26 @@
       }
     }
 
-    /* --- Lottery Drum + Lever + Red Number Ball --- */
-    .drum-stage {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 8px 4px;
-    }
-
-    .drum-machine {
+    /* --- Line Rangers Style Gacha Drum & Chute Drop --- */
+    .gacha-machine-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 6px;
+      padding: 6px 0;
     }
 
     .drum-globe {
       position: relative;
-      width: 148px;
-      height: 148px;
+      width: 152px;
+      height: 152px;
       border-radius: 50%;
       background:
-        radial-gradient(circle at 32% 24%, rgba(186, 230, 253, 0.55), rgba(37, 99, 235, 0.38) 55%, rgba(11, 34, 71, 0.85) 100%);
+        radial-gradient(circle at 30% 22%, rgba(224, 242, 254, 0.6), rgba(37, 99, 235, 0.36) 58%, rgba(7, 25, 56, 0.9) 100%);
       border: 5px solid #60a5fa;
       box-shadow:
-        inset 0 0 22px rgba(255, 255, 255, 0.35),
-        inset 0 -14px 24px rgba(6, 20, 43, 0.65),
+        inset 0 0 24px rgba(255, 255, 255, 0.32),
+        inset 0 -14px 24px rgba(6, 20, 43, 0.7),
         0 10px 26px rgba(2, 10, 26, 0.5);
       overflow: hidden;
     }
@@ -356,11 +358,11 @@
       content: "";
       position: absolute;
       top: 12px;
-      left: 20px;
-      width: 46px;
+      left: 22px;
+      width: 48px;
       height: 22px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.34);
       transform: rotate(-28deg);
       pointer-events: none;
       z-index: 4;
@@ -373,12 +375,21 @@
     }
 
     .drum-spinner.spinning {
-      animation: drumSpinAnim 0.45s linear infinite;
+      animation: drumSpinSmooth 0.42s linear infinite;
     }
 
-    @keyframes drumSpinAnim {
+    .drum-spinner.slowing {
+      animation: drumSpinSlow 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes drumSpinSmooth {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
+    }
+
+    @keyframes drumSpinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(220deg); }
     }
 
     .red-ball {
@@ -394,96 +405,40 @@
     }
 
     .drum-spinner.spinning .red-ball {
-      animation: ballBounceAnim 0.34s ease-in-out infinite alternate;
+      animation: ballChurnAnim 0.28s ease-in-out infinite alternate;
     }
 
-    @keyframes ballBounceAnim {
-      0% { transform: translateY(-10px) scale(0.96); }
-      100% { transform: translateY(8px) scale(1.04); }
+    @keyframes ballChurnAnim {
+      0% { transform: translate(-6px, -12px) scale(0.95); }
+      100% { transform: translate(6px, 10px) scale(1.06); }
     }
 
-    .drum-chute-mouth {
+    .chute-throat {
       position: relative;
-      z-index: 5;
-      margin-top: -8px;
-      padding: 3px 12px;
-      border-radius: 8px;
-      background: linear-gradient(180deg, #1e3a8a, #0f172a);
+      width: 64px;
+      height: 22px;
+      margin-top: -6px;
+      border-radius: 0 0 14px 14px;
+      background: linear-gradient(180deg, #1d4ed8, #0f172a);
       border: 2px solid #93c5fd;
-      font-size: 0.72rem;
+      border-top: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
       font-weight: 800;
       color: #fde68a;
+      z-index: 5;
     }
 
-    .drum-stand {
-      width: 96px;
-      height: 12px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #93c5fd, #2563eb);
-      box-shadow: 0 4px 10px rgba(2, 10, 26, 0.5);
-    }
-
-    /* Lever mechanism */
-    .lever-unit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      user-select: none;
-    }
-
-    .lever-track {
+    .drop-stage {
       position: relative;
-      width: 26px;
-      height: 92px;
-      border-radius: 13px;
-      background: rgba(6, 20, 43, 0.9);
-      border: 2px solid rgba(147, 197, 253, 0.4);
+      width: 112px;
+      height: 112px;
       display: flex;
-      justify-content: center;
-    }
-
-    .lever-arm {
-      position: absolute;
-      bottom: 14px;
-      width: 8px;
-      height: 64px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #e2e8f0, #64748b);
-      transform-origin: bottom center;
-      transform: rotate(0deg);
-      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .lever-unit.pulled .lever-arm {
-      transform: rotate(36deg);
-    }
-
-    .lever-knob {
-      position: absolute;
-      top: -10px;
-      left: -8px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 28%, #fde047, #ef4444 75%);
-      border: 2px solid #ffffff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
-    }
-
-    .lever-label {
-      margin-top: 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #fde68a;
-      text-align: center;
-    }
-
-    /* Drawn Red Ball Result */
-    .result-ball-wrap {
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      margin-top: 2px;
     }
 
     .latest-ball {
@@ -509,20 +464,32 @@
     }
 
     .latest-ball span {
-      font-size: 2.2rem;
+      font-size: 2.25rem;
       font-weight: 800;
       line-height: 1.05;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
     }
 
-    .ball-pop {
-      animation: ballPopAnim 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    .ball-drop-bounce {
+      animation: gachaDropBounce 0.68s cubic-bezier(0.22, 1.25, 0.36, 1);
     }
 
-    @keyframes ballPopAnim {
-      0% { transform: scale(0.6) translateY(-16px); }
-      65% { transform: scale(1.1) translateY(2px); }
-      100% { transform: scale(1) translateY(0); }
+    @keyframes gachaDropBounce {
+      0% {
+        transform: translateY(-68px) scale(0.55) rotate(-25deg);
+        opacity: 0.3;
+      }
+      55% {
+        transform: translateY(8px) scale(1.1) rotate(8deg);
+        opacity: 1;
+      }
+      78% {
+        transform: translateY(-7px) scale(0.96) rotate(-4deg);
+      }
+      100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
     }
 
     .history-chips {
@@ -934,12 +901,14 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="company-logo-box">
+        <span class="company-logo-box" id="companyLogoBox">
           <img
-            src="https://raw.githubusercontent.com/gameanuchart-blip/gift-bingo/main/best-logo.png"
-            alt="BEST — The Best Solution for Your Success"
-            onerror="this.style.display='none'"
+            id="companyLogoImg"
+            src="https://www.jobbkk.com/upload/employer/07/D07/03BD07/images/244999.png?v=1787504003"
+            alt="BEST Company Logo"
+            referrerpolicy="no-referrer"
           />
+          <span class="logo-fallback-txt hidden" id="companyLogoFallback">BEST</span>
         </span>
         <span class="brand-badge">GIFT BINGO</span>
         <span>เกมบิงโกของขวัญปีใหม่</span>
@@ -957,7 +926,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          หมุนตู้กงล้อลูกบอลสีแดงแล้วเปิดคันโยกเพื่อรับหมายเลข 1–75 ส่งเลขกับสถานะให้ผู้เล่นแบบเรียลไทม์ผ่านฐานข้อมูล (มีรหัสซิงก์สำรองให้ด้วย)
+          กดปุ่มเดียวให้กงล้อหมุน หยุดเอง และปล่อยลูกบอลตัวเลข 1–75 ร่วงลงจากช่องด้านล่าง ส่งเลขกับสถานะให้ผู้เล่นแบบเรียลไทม์ (มีรหัสซิงก์สำรองให้ด้วย)
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1004,35 +973,24 @@
           </select>
         </div>
 
-        <div class="drum-stage">
-          <div class="drum-machine">
-            <div class="drum-globe">
-              <div class="drum-spinner" id="drumSpinner">
-                <span class="red-ball" style="left: 24px; top: 88px;"></span>
-                <span class="red-ball" style="left: 52px; top: 76px;"></span>
-                <span class="red-ball" style="left: 80px; top: 84px;"></span>
-                <span class="red-ball" style="left: 102px; top: 94px;"></span>
-                <span class="red-ball" style="left: 38px; top: 106px;"></span>
-                <span class="red-ball" style="left: 66px; top: 102px;"></span>
-                <span class="red-ball" style="left: 90px; top: 110px;"></span>
-              </div>
+        <div class="gacha-machine-wrap">
+          <div class="drum-globe">
+            <div class="drum-spinner" id="drumSpinner">
+              <span class="red-ball" style="left: 24px; top: 88px;"></span>
+              <span class="red-ball" style="left: 52px; top: 76px;"></span>
+              <span class="red-ball" style="left: 80px; top: 84px;"></span>
+              <span class="red-ball" style="left: 102px; top: 94px;"></span>
+              <span class="red-ball" style="left: 38px; top: 106px;"></span>
+              <span class="red-ball" style="left: 66px; top: 102px;"></span>
+              <span class="red-ball" style="left: 90px; top: 110px;"></span>
             </div>
-            <div class="drum-chute-mouth">ช่องปล่อยลูกบอล</div>
-            <div class="drum-stand"></div>
           </div>
 
-          <div class="lever-unit" id="leverUnit">
-            <div class="lever-track">
-              <div class="lever-arm">
-                <div class="lever-knob"></div>
-              </div>
-            </div>
-            <div class="lever-label" id="leverLabelText">พร้อมโยก</div>
-          </div>
+          <div class="chute-throat">ช่องปล่อย</div>
 
-          <div class="result-ball-wrap">
+          <div class="drop-stage">
             <div class="latest-ball" id="adminLatestBall">
-              <small>ลูกที่ออก</small>
+              <small>ลูกที่ร่วง</small>
               <span id="adminLatestNum">-</span>
             </div>
           </div>
@@ -1042,14 +1000,9 @@
           ออกไปแล้ว 0 / 75 หมายเลข
         </p>
 
-        <div class="sync-row">
-          <button class="btn-primary" id="adminSpinDrumBtn" type="button" style="flex: 1;">
-            1. หมุนตู้กงล้อ
-          </button>
-          <button class="btn-lever" id="adminPullLeverBtn" type="button" style="flex: 1;" disabled>
-            2. เปิดคันโยกรับเลข
-          </button>
-        </div>
+        <button class="btn-gacha" id="adminGachaDrawBtn" type="button" style="width: 100%; padding: 12px 16px; font-size: 1rem;">
+          หมุนกงล้อ &amp; ปล่อยลูกบอล
+        </button>
 
         <div class="sync-row">
           <button class="btn-emerald" id="adminLockStartBtn" type="button" style="flex: 1;">
@@ -1090,7 +1043,7 @@
             ลำดับเลขที่ออกไปแล้วทั้งหมด
           </div>
           <div class="history-chips" id="adminHistoryChips">
-            <span class="muted">ยังไม่มีเลขที่ออก กด "1. หมุนตู้กงล้อ" แล้ว "2. เปิดคันโยกรับเลข" ได้เลย</span>
+            <span class="muted">ยังไม่มีเลขที่ออก กด "หมุนกงล้อ &amp; ปล่อยลูกบอล" ได้เลย</span>
           </div>
         </div>
 
@@ -1145,7 +1098,7 @@
 
       <div class="drawn-banner">
         <div class="now-box" id="playerNowBox">
-          <small>ลูกที่ออก</small>
+          <small>ลูกที่ร่วง</small>
           <strong id="playerLatestNum">-</strong>
         </div>
         <div class="drawn-list-wrap">
@@ -1155,7 +1108,7 @@
             <span style="font-size: 0.76rem; color: #93c5fd;" id="playerBoardLockLabel">สถานะ: สุ่มตารางได้</span>
           </div>
           <div class="drawn-scroll" id="playerDrawnScroll">
-            <span class="muted" style="font-size: 0.8rem;">รอแอดมินหมุนตู้กงล้อ...</span>
+            <span class="muted" style="font-size: 0.8rem;">รอกงล้อปล่อยลูกบอล...</span>
           </div>
         </div>
       </div>
@@ -1207,11 +1160,21 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v10_";
+    const STORAGE_PREFIX = "gift_bingo_room_v11_";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v10";
+    const CHANNEL_NAME = "gift_bingo_channel_v11";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    // --- Logo Load + Fallback ---
+    const companyLogoImg = document.getElementById("companyLogoImg");
+    const companyLogoFallback = document.getElementById("companyLogoFallback");
+    if (companyLogoImg && companyLogoFallback) {
+      companyLogoImg.addEventListener("error", () => {
+        companyLogoImg.classList.add("hidden");
+        companyLogoFallback.classList.remove("hidden");
+      });
+    }
 
     const LINE_PATTERNS = [
       [0, 1, 2, 3, 4],
@@ -1326,39 +1289,17 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(160, now + 0.04);
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(175, now + 0.035);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.06, now + 0.005);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.04);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.05);
-    }
-
-    function playLeverPullSound() {
-      if (!soundEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.17);
+      osc.stop(now + 0.045);
     }
 
     function playNumberAppearSound() {
@@ -1570,9 +1511,10 @@
     let activeDbRef = null;
     let renderScheduled = false;
     let prevRenderedLatest = null;
-    let drumSpinning = false;
-    let drumReadyToRelease = false;
-    let drumSpinTickTimer = null;
+    let gachaBusy = false;
+    let drumTickInterval = null;
+    let drumSpinTimeout = null;
+    let drumSlowTimeout = null;
 
     let roomState = createDefaultRoomState("");
 
@@ -2105,13 +2047,10 @@
     const adminLockStatus = document.getElementById("adminLockStatus");
     const adminRuleSelect = document.getElementById("adminRuleSelect");
     const drumSpinner = document.getElementById("drumSpinner");
-    const leverUnit = document.getElementById("leverUnit");
-    const leverLabelText = document.getElementById("leverLabelText");
     const adminLatestBall = document.getElementById("adminLatestBall");
     const adminLatestNum = document.getElementById("adminLatestNum");
     const adminCountText = document.getElementById("adminCountText");
-    const adminSpinDrumBtn = document.getElementById("adminSpinDrumBtn");
-    const adminPullLeverBtn = document.getElementById("adminPullLeverBtn");
+    const adminGachaDrawBtn = document.getElementById("adminGachaDrawBtn");
     const adminLockStartBtn = document.getElementById("adminLockStartBtn");
     const adminUnlockBtn = document.getElementById("adminUnlockBtn");
     const adminResetRoundBtn = document.getElementById("adminResetRoundBtn");
@@ -2143,17 +2082,26 @@
     const playerWinnerBanner = document.getElementById("playerWinnerBanner");
     const playerWinnerText = document.getElementById("playerWinnerText");
 
-    function updateDrumControlsUi() {
-      drumSpinner.classList.toggle("spinning", drumSpinning || drumReadyToRelease);
-      adminSpinDrumBtn.disabled = drumSpinning;
-      adminPullLeverBtn.disabled = !drumReadyToRelease;
-      if (drumSpinning) {
-        leverLabelText.textContent = "กำลังหมุน...";
-      } else if (drumReadyToRelease) {
-        leverLabelText.textContent = "กดเปิดคันโยก!";
-      } else {
-        leverLabelText.textContent = "พร้อมโยก";
+    function clearGachaTimers() {
+      if (drumTickInterval) {
+        clearInterval(drumTickInterval);
+        drumTickInterval = null;
       }
+      if (drumSpinTimeout) {
+        clearTimeout(drumSpinTimeout);
+        drumSpinTimeout = null;
+      }
+      if (drumSlowTimeout) {
+        clearTimeout(drumSlowTimeout);
+        drumSlowTimeout = null;
+      }
+    }
+
+    function updateGachaBtnState() {
+      adminGachaDrawBtn.disabled = gachaBusy;
+      adminGachaDrawBtn.textContent = gachaBusy
+        ? "กงล้อกำลังหมุน..."
+        : "หมุนกงล้อ & ปล่อยลูกบอล";
     }
 
     musicToggleBtn.addEventListener("click", () => {
@@ -2212,8 +2160,8 @@
       lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
-      drumSpinning = false;
-      drumReadyToRelease = false;
+      gachaBusy = false;
+      clearGachaTimers();
       playersMap = loadPlayersFromStorage(code);
       const existing = loadRoomStateFromStorage(code);
       const initial = existing || createDefaultRoomState(code);
@@ -2256,12 +2204,8 @@
     leaveBtn.addEventListener("click", () => {
       removePlayerPresenceFromRoom();
       detachRoomRealtimeListener();
-      if (drumSpinTickTimer) {
-        clearInterval(drumSpinTickTimer);
-        drumSpinTickTimer = null;
-      }
-      drumSpinning = false;
-      drumReadyToRelease = false;
+      clearGachaTimers();
+      gachaBusy = false;
       currentRole = null;
       currentRoom = "";
       playerId = "";
@@ -2296,71 +2240,59 @@
       saveAndBroadcastRoomState(next);
     });
 
-    adminSpinDrumBtn.addEventListener("click", () => {
-      if (drumSpinning) return;
-      drumSpinning = true;
-      drumReadyToRelease = false;
-      updateDrumControlsUi();
+    adminGachaDrawBtn.addEventListener("click", () => {
+      if (gachaBusy) return;
+      gachaBusy = true;
+      clearGachaTimers();
+      updateGachaBtnState();
 
-      if (drumSpinTickTimer) clearInterval(drumSpinTickTimer);
-      drumSpinTickTimer = setInterval(() => {
+      drumSpinner.classList.remove("slowing");
+      drumSpinner.classList.add("spinning");
+
+      drumTickInterval = setInterval(() => {
         playDrumSpinTick();
-      }, 150);
+      }, 110);
 
-      setTimeout(() => {
-        if (drumSpinTickTimer) {
-          clearInterval(drumSpinTickTimer);
-          drumSpinTickTimer = null;
+      drumSpinTimeout = setTimeout(() => {
+        drumSpinner.classList.remove("spinning");
+        drumSpinner.classList.add("slowing");
+      }, 850);
+
+      drumSlowTimeout = setTimeout(() => {
+        clearGachaTimers();
+        drumSpinner.classList.remove("spinning", "slowing");
+
+        let pool = Array.isArray(roomState.pool) ? roomState.pool.slice() : [];
+        const drawn = Array.isArray(roomState.drawn) ? roomState.drawn.slice() : [];
+
+        if (pool.length === 0) {
+          pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1));
         }
-        drumSpinning = false;
-        drumReadyToRelease = true;
-        updateDrumControlsUi();
-      }, 900);
+
+        const nextNum = pool.pop();
+        drawn.push(nextNum);
+
+        const next = {
+          ...roomState,
+          locked: true,
+          drawn: drawn,
+          pool: pool
+        };
+
+        gachaBusy = false;
+        updateGachaBtnState();
+        saveAndBroadcastRoomState(next);
+      }, 1550);
     });
 
-    function releaseNumberFromLever() {
-      if (!drumReadyToRelease) return;
-      drumReadyToRelease = false;
-      leverUnit.classList.add("pulled");
-      playLeverPullSound();
-      setTimeout(() => {
-        leverUnit.classList.remove("pulled");
-      }, 360);
-
-      let pool = Array.isArray(roomState.pool) ? roomState.pool.slice() : [];
-      const drawn = Array.isArray(roomState.drawn) ? roomState.drawn.slice() : [];
-
-      if (pool.length === 0) {
-        pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1));
-      }
-
-      const nextNum = pool.pop();
-      drawn.push(nextNum);
-
-      const next = {
-        ...roomState,
-        locked: true,
-        drawn: drawn,
-        pool: pool
-      };
-      updateDrumControlsUi();
-      saveAndBroadcastRoomState(next);
-    }
-
-    adminPullLeverBtn.addEventListener("click", releaseNumberFromLever);
-    leverUnit.addEventListener("click", releaseNumberFromLever);
-
     adminResetRoundBtn.addEventListener("click", () => {
-      if (drumSpinTickTimer) {
-        clearInterval(drumSpinTickTimer);
-        drumSpinTickTimer = null;
-      }
-      drumSpinning = false;
-      drumReadyToRelease = false;
+      clearGachaTimers();
+      gachaBusy = false;
+      drumSpinner.classList.remove("spinning", "slowing");
       lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
-      updateDrumControlsUi();
+      updateGachaBtnState();
       const next = {
         ...createDefaultRoomState(currentRoom),
         ruleMode: roomState.ruleMode || "lines_corners_inner",
@@ -2499,11 +2431,11 @@
       setToast("ส่งสัญญาณ BINGO (" + matchedLabel + ") ไปที่หน้าจอแอดมินแล้ว!");
     });
 
-    function triggerPopAnimation(el) {
+    function triggerDropBounce(el) {
       if (!el) return;
-      el.classList.remove("ball-pop");
+      el.classList.remove("ball-drop-bounce");
       void el.offsetWidth;
-      el.classList.add("ball-pop");
+      el.classList.add("ball-drop-bounce");
     }
 
     function handleAudioEventsForCurrentState() {
@@ -2638,7 +2570,7 @@
       const latest = drawn.length > 0 ? drawn[drawn.length - 1] : "-";
       const latestSet = new Set(drawn);
 
-      updateDrumControlsUi();
+      updateGachaBtnState();
 
       adminRoomLabel.textContent = "ห้อง: " + currentRoom;
       adminRuleSelect.value = roomState.ruleMode || "lines_corners_inner";
@@ -2650,7 +2582,7 @@
       const isNewLatest = latest !== "-" && latest !== prevRenderedLatest;
       adminLatestNum.textContent = String(latest);
       if (isNewLatest) {
-        triggerPopAnimation(adminLatestBall);
+        triggerDropBounce(adminLatestBall);
       }
 
       adminCountText.textContent = "ออกไปแล้ว " + drawn.length + " / 75 หมายเลข";
@@ -2669,7 +2601,7 @@
       if (drawn.length === 0) {
         const empty = document.createElement("span");
         empty.className = "muted";
-        empty.textContent = 'ยังไม่มีเลขที่ออก กด "1. หมุนตู้กงล้อ" แล้ว "2. เปิดคันโยกรับเลข" ได้เลย';
+        empty.textContent = 'ยังไม่มีเลขที่ออก กด "หมุนกงล้อ & ปล่อยลูกบอล" ได้เลย';
         adminHistoryChips.appendChild(empty);
       } else {
         for (let i = drawn.length - 1; i >= 0; i--) {
@@ -2703,7 +2635,7 @@
       const isNewLatest = latest !== "-" && latest !== prevRenderedLatest;
       playerLatestNum.textContent = String(latest);
       if (isNewLatest) {
-        triggerPopAnimation(playerNowBox);
+        triggerDropBounce(playerNowBox);
       }
 
       playerDrawnCount.textContent = "เลขที่ออกไปแล้ว (" + drawn.length + "/75)";
@@ -2730,7 +2662,7 @@
         const wait = document.createElement("span");
         wait.className = "muted";
         wait.style.fontSize = "0.8rem";
-        wait.textContent = "รอแอดมินหมุนตู้กงล้อ...";
+        wait.textContent = "รอกงล้อปล่อยลูกบอล...";
         playerDrawnScroll.appendChild(wait);
       } else {
         for (let i = drawn.length - 1; i >= 0; i--) {
