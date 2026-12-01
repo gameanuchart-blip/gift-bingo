@@ -9,18 +9,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #090d16;
-      --bg-1: #101726;
-      --bg-2: #162033;
-      --card: rgba(18, 27, 43, 0.92);
-      --card-border: rgba(148, 163, 184, 0.18);
+      --bg-0: #06142b;
+      --bg-1: #0b2247;
+      --bg-2: #123366;
+      --card: rgba(11, 31, 63, 0.9);
+      --card-border: rgba(96, 165, 250, 0.25);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #93c5fd;
       --accent: #f59e0b;
       --accent-2: #fbbf24;
+      --royal: #2563eb;
+      --sky: #38bdf8;
       --emerald: #10b981;
-      --indigo: #6366f1;
-      --rose: #f43f5e;
+      --crimson: #ef4444;
     }
 
     * {
@@ -34,15 +35,15 @@
       min-height: 100dvh;
       font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
       background:
-        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.2), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.28), transparent 42%),
         linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
       color: var(--text);
     }
 
     .app {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 14px;
       min-height: 100dvh;
@@ -60,24 +61,44 @@
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 16px;
-      padding: 12px 16px;
+      padding: 10px 16px;
+      box-shadow: 0 10px 28px rgba(2, 10, 26, 0.45);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-weight: 800;
       font-size: 1.05rem;
     }
 
+    .company-logo-box {
+      background: #ffffff;
+      border: 2px solid rgba(147, 197, 253, 0.7);
+      border-radius: 10px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(2, 10, 26, 0.35);
+    }
+
+    .company-logo-box img {
+      height: 32px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
     .brand-badge {
-      background: linear-gradient(135deg, var(--accent), var(--rose));
-      color: #090d16;
+      background: linear-gradient(135deg, var(--sky), var(--royal));
+      color: #ffffff;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       padding: 4px 10px;
       border-radius: 999px;
+      letter-spacing: 0.03em;
     }
 
     .topbar-actions {
@@ -95,21 +116,21 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 42, 84, 0.9);
+      border: 1px solid rgba(147, 197, 253, 0.28);
       color: var(--text);
     }
 
     .pill.live {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #bae6fd;
     }
 
     .pill.locked {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
     }
 
     button, input, select {
@@ -143,8 +164,15 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--rose));
-      color: #090d16;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: rgba(147, 197, 253, 0.4);
+    }
+
+    .btn-lever {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      border-color: rgba(254, 240, 138, 0.55);
     }
 
     .btn-emerald {
@@ -153,51 +181,51 @@
     }
 
     .btn-indigo {
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      background: linear-gradient(135deg, #1d4ed8, #38bdf8);
       color: #ffffff;
     }
 
     .btn-ghost {
-      background: rgba(30, 41, 59, 0.85);
-      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(15, 42, 84, 0.85);
+      border-color: rgba(147, 197, 253, 0.28);
     }
 
     .btn-danger-sm {
-      background: rgba(244, 63, 94, 0.16);
-      border-color: rgba(244, 63, 94, 0.42);
-      color: #fda4af;
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
       padding: 3px 8px;
       font-size: 0.72rem;
       border-radius: 8px;
     }
 
     .btn-sound-on {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.5);
       color: #a7f3d0;
     }
 
     .btn-sound-off {
-      background: rgba(244, 63, 94, 0.16);
-      border-color: rgba(244, 63, 94, 0.4);
-      color: #fda4af;
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
     }
 
     .btn-music-on {
-      background: rgba(99, 102, 241, 0.2);
-      border-color: rgba(129, 140, 248, 0.48);
-      color: #c7d2fe;
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
     }
 
     .btn-music-off {
-      background: rgba(30, 41, 59, 0.85);
-      border-color: rgba(148, 163, 184, 0.28);
-      color: #94a3b8;
+      background: rgba(15, 42, 84, 0.85);
+      border-color: rgba(147, 197, 253, 0.25);
+      color: #93c5fd;
     }
 
     input[type="text"], select {
-      background: rgba(9, 13, 22, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(6, 20, 43, 0.88);
+      border: 1px solid rgba(147, 197, 253, 0.32);
       border-radius: 12px;
       padding: 9px 12px;
       font-size: 0.92rem;
@@ -206,7 +234,7 @@
     }
 
     input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
+      border-color: var(--sky);
     }
 
     .lobby-grid {
@@ -224,6 +252,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 8px 24px rgba(2, 10, 26, 0.35);
     }
 
     .card h2 {
@@ -246,13 +275,13 @@
 
     .field label {
       font-size: 0.86rem;
-      color: #cbd5e1;
+      color: #dbeafe;
       font-weight: 600;
     }
 
     .sync-box {
-      background: rgba(9, 13, 22, 0.9);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(6, 20, 43, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 14px;
       padding: 12px;
       display: flex;
@@ -263,9 +292,9 @@
     .sync-code-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
-      color: #fde68a;
+      color: #bae6fd;
       word-break: break-all;
-      background: rgba(30, 41, 59, 0.65);
+      background: rgba(15, 42, 84, 0.72);
       padding: 8px 10px;
       border-radius: 10px;
       max-height: 76px;
@@ -281,51 +310,219 @@
 
     .admin-layout {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 900px) {
       .admin-layout {
         grid-template-columns: 1fr;
       }
     }
 
+    /* --- Lottery Drum + Lever + Red Number Ball --- */
+    .drum-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 4px;
+    }
+
+    .drum-machine {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .drum-globe {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 24%, rgba(186, 230, 253, 0.55), rgba(37, 99, 235, 0.38) 55%, rgba(11, 34, 71, 0.85) 100%);
+      border: 5px solid #60a5fa;
+      box-shadow:
+        inset 0 0 22px rgba(255, 255, 255, 0.35),
+        inset 0 -14px 24px rgba(6, 20, 43, 0.65),
+        0 10px 26px rgba(2, 10, 26, 0.5);
+      overflow: hidden;
+    }
+
+    .drum-globe::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 20px;
+      width: 46px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.32);
+      transform: rotate(-28deg);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .drum-spinner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drum-spinner.spinning {
+      animation: drumSpinAnim 0.45s linear infinite;
+    }
+
+    @keyframes drumSpinAnim {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .red-ball {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fca5a5, #ef4444 58%, #991b1b 100%);
+      box-shadow:
+        inset 0 -3px 5px rgba(69, 10, 10, 0.55),
+        0 3px 6px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+    }
+
+    .drum-spinner.spinning .red-ball {
+      animation: ballBounceAnim 0.34s ease-in-out infinite alternate;
+    }
+
+    @keyframes ballBounceAnim {
+      0% { transform: translateY(-10px) scale(0.96); }
+      100% { transform: translateY(8px) scale(1.04); }
+    }
+
+    .drum-chute-mouth {
+      position: relative;
+      z-index: 5;
+      margin-top: -8px;
+      padding: 3px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #1e3a8a, #0f172a);
+      border: 2px solid #93c5fd;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .drum-stand {
+      width: 96px;
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #93c5fd, #2563eb);
+      box-shadow: 0 4px 10px rgba(2, 10, 26, 0.5);
+    }
+
+    /* Lever mechanism */
+    .lever-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .lever-track {
+      position: relative;
+      width: 26px;
+      height: 92px;
+      border-radius: 13px;
+      background: rgba(6, 20, 43, 0.9);
+      border: 2px solid rgba(147, 197, 253, 0.4);
+      display: flex;
+      justify-content: center;
+    }
+
+    .lever-arm {
+      position: absolute;
+      bottom: 14px;
+      width: 8px;
+      height: 64px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #e2e8f0, #64748b);
+      transform-origin: bottom center;
+      transform: rotate(0deg);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lever-unit.pulled .lever-arm {
+      transform: rotate(36deg);
+    }
+
+    .lever-knob {
+      position: absolute;
+      top: -10px;
+      left: -8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #fde047, #ef4444 75%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .lever-label {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fde68a;
+      text-align: center;
+    }
+
+    /* Drawn Red Ball Result */
+    .result-ball-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
     .latest-ball {
-      width: 112px;
-      height: 112px;
-      margin: 4px auto;
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 30% 25%, #fde047, #f59e0b 65%, #b45309 100%);
-      color: #090d16;
-      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.28);
+      background: radial-gradient(circle at 30% 25%, #fca5a5, #ef4444 62%, #7f1d1d 100%);
+      border: 3px solid #fef08a;
+      color: #ffffff;
+      box-shadow:
+        inset 0 -5px 10px rgba(69, 10, 10, 0.55),
+        0 10px 24px rgba(239, 68, 68, 0.35);
     }
 
     .latest-ball small {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      text-transform: uppercase;
+      color: #fde68a;
     }
 
     .latest-ball span {
-      font-size: 2.35rem;
+      font-size: 2.2rem;
       font-weight: 800;
       line-height: 1.05;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
     }
 
     .ball-pop {
-      animation: ballPopAnim 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: ballPopAnim 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes ballPopAnim {
-      0% { transform: scale(0.76); }
-      65% { transform: scale(1.08); }
-      100% { transform: scale(1); }
+      0% { transform: scale(0.6) translateY(-16px); }
+      65% { transform: scale(1.1) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
     }
 
     .history-chips {
@@ -342,15 +539,15 @@
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 700;
-      background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      color: #e2e8f0;
+      background: rgba(15, 42, 84, 0.95);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      color: #e0f2fe;
     }
 
     .chip.latest {
-      background: var(--accent);
-      color: #090d16;
-      border-color: var(--accent-2);
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      border-color: #fde047;
     }
 
     .board-75 {
@@ -373,21 +570,21 @@
       justify-content: center;
       font-size: 0.82rem;
       font-weight: 700;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(6, 20, 43, 0.88);
+      border: 1px solid rgba(147, 197, 253, 0.18);
       color: #64748b;
     }
 
     .cell-75.drawn {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: rgba(251, 191, 36, 0.65);
-      color: #fde68a;
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(125, 211, 252, 0.65);
+      color: #e0f2fe;
     }
 
     .cell-75.latest {
-      background: var(--accent);
-      color: #090d16;
-      border-color: #fef08a;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      border-color: #fde047;
     }
 
     .players-header-row {
@@ -428,8 +625,8 @@
     }
 
     .swatch-empty {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(6, 20, 43, 0.9);
+      border: 1px solid rgba(147, 197, 253, 0.3);
     }
 
     .swatch-free {
@@ -449,8 +646,8 @@
     }
 
     .player-mini-card {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(6, 20, 43, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.22);
       border-radius: 14px;
       padding: 10px;
       display: flex;
@@ -460,7 +657,7 @@
 
     .player-mini-card.has-bingo {
       border-color: rgba(52, 211, 153, 0.85);
-      background: rgba(16, 185, 129, 0.12);
+      background: rgba(16, 185, 129, 0.14);
     }
 
     .player-mini-top {
@@ -504,8 +701,8 @@
     .mini-dot {
       aspect-ratio: 1 / 1;
       border-radius: 5px;
-      background: rgba(30, 41, 59, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 42, 84, 0.75);
+      border: 1px solid rgba(147, 197, 253, 0.18);
     }
 
     .mini-dot.free {
@@ -539,8 +736,8 @@
     .now-box {
       height: 72px;
       border-radius: 14px;
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.24), rgba(244, 63, 94, 0.18));
-      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: radial-gradient(circle at 30% 25%, #fca5a5, #ef4444 65%, #7f1d1d 100%);
+      border: 2px solid #fde047;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -549,14 +746,14 @@
 
     .now-box small {
       font-size: 0.68rem;
-      color: #fcd34d;
+      color: #fde68a;
       font-weight: 700;
     }
 
     .now-box strong {
       font-size: 1.55rem;
       font-weight: 800;
-      color: #fef08a;
+      color: #ffffff;
       line-height: 1.1;
     }
 
@@ -570,7 +767,7 @@
     .drawn-list-title {
       font-size: 0.84rem;
       font-weight: 700;
-      color: #e2e8f0;
+      color: #e0f2fe;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -591,14 +788,14 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #f1f5f9;
+      background: rgba(15, 42, 84, 0.92);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      color: #f0f9ff;
     }
 
     .mini-chip.latest {
-      background: var(--accent);
-      color: #090d16;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
       border-color: #fde047;
     }
 
@@ -627,9 +824,9 @@
       border-radius: 10px;
       font-weight: 800;
       font-size: 0.92rem;
-      background: rgba(99, 102, 241, 0.2);
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      color: #c7d2fe;
+      background: rgba(37, 99, 235, 0.32);
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      color: #e0f2fe;
     }
 
     .bingo-grid {
@@ -641,8 +838,8 @@
     .b-cell {
       aspect-ratio: 1.15 / 1;
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      background: rgba(6, 20, 43, 0.92);
       color: #f8fafc;
       font-size: 1.02rem;
       font-weight: 700;
@@ -653,7 +850,7 @@
     }
 
     .b-cell.free {
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.24);
       border-color: rgba(251, 191, 36, 0.65);
       color: #fde68a;
       font-size: 0.82rem;
@@ -698,24 +895,25 @@
       font-size: 1.05rem;
       font-weight: 800;
       border-radius: 14px;
-      background: linear-gradient(135deg, #fbbf24, #f43f5e);
-      color: #090d16;
-      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.35);
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      border: 2px solid #fde047;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
     }
 
     .status-toast {
       font-size: 0.84rem;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
       padding: 8px 12px;
       text-align: center;
     }
 
     .winner-banner {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(245, 158, 11, 0.22));
-      border: 1px solid rgba(52, 211, 153, 0.6);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(37, 99, 235, 0.28));
+      border: 1px solid rgba(52, 211, 153, 0.65);
       border-radius: 14px;
       padding: 10px 14px;
       font-weight: 700;
@@ -736,6 +934,13 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
+        <span class="company-logo-box">
+          <img
+            src="https://raw.githubusercontent.com/gameanuchart-blip/gift-bingo/main/best-logo.png"
+            alt="BEST — The Best Solution for Your Success"
+            onerror="this.style.display='none'"
+          />
+        </span>
         <span class="brand-badge">GIFT BINGO</span>
         <span>เกมบิงโกของขวัญปีใหม่</span>
       </div>
@@ -752,7 +957,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          สร้างรหัสห้อง 4 หลัก กดสุ่มตัวเลข 1–75 ได้เรื่อยๆ และส่งเลขกับสถานะให้ผู้เล่นแบบเรียลไทม์ผ่านฐานข้อมูล (มีรหัสซิงก์สำรองให้ด้วย)
+          หมุนตู้กงล้อลูกบอลสีแดงแล้วเปิดคันโยกเพื่อรับหมายเลข 1–75 ส่งเลขกับสถานะให้ผู้เล่นแบบเรียลไทม์ผ่านฐานข้อมูล (มีรหัสซิงก์สำรองให้ด้วย)
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -799,14 +1004,52 @@
           </select>
         </div>
 
-        <div class="latest-ball" id="adminLatestBall">
-          <small>เลขล่าสุด</small>
-          <span id="adminLatestNum">-</span>
+        <div class="drum-stage">
+          <div class="drum-machine">
+            <div class="drum-globe">
+              <div class="drum-spinner" id="drumSpinner">
+                <span class="red-ball" style="left: 24px; top: 88px;"></span>
+                <span class="red-ball" style="left: 52px; top: 76px;"></span>
+                <span class="red-ball" style="left: 80px; top: 84px;"></span>
+                <span class="red-ball" style="left: 102px; top: 94px;"></span>
+                <span class="red-ball" style="left: 38px; top: 106px;"></span>
+                <span class="red-ball" style="left: 66px; top: 102px;"></span>
+                <span class="red-ball" style="left: 90px; top: 110px;"></span>
+              </div>
+            </div>
+            <div class="drum-chute-mouth">ช่องปล่อยลูกบอล</div>
+            <div class="drum-stand"></div>
+          </div>
+
+          <div class="lever-unit" id="leverUnit">
+            <div class="lever-track">
+              <div class="lever-arm">
+                <div class="lever-knob"></div>
+              </div>
+            </div>
+            <div class="lever-label" id="leverLabelText">พร้อมโยก</div>
+          </div>
+
+          <div class="result-ball-wrap">
+            <div class="latest-ball" id="adminLatestBall">
+              <small>ลูกที่ออก</small>
+              <span id="adminLatestNum">-</span>
+            </div>
+          </div>
         </div>
 
         <p class="muted" style="text-align: center;" id="adminCountText">
           ออกไปแล้ว 0 / 75 หมายเลข
         </p>
+
+        <div class="sync-row">
+          <button class="btn-primary" id="adminSpinDrumBtn" type="button" style="flex: 1;">
+            1. หมุนตู้กงล้อ
+          </button>
+          <button class="btn-lever" id="adminPullLeverBtn" type="button" style="flex: 1;" disabled>
+            2. เปิดคันโยกรับเลข
+          </button>
+        </div>
 
         <div class="sync-row">
           <button class="btn-emerald" id="adminLockStartBtn" type="button" style="flex: 1;">
@@ -817,10 +1060,6 @@
           </button>
         </div>
 
-        <button class="btn-primary" id="adminDrawBtn" type="button" style="width: 100%; padding: 12px 16px; font-size: 1rem;">
-          สุ่มตัวเลขใหม่ (กดได้เรื่อยๆ)
-        </button>
-
         <div class="sync-row">
           <button class="btn-ghost" id="adminResetRoundBtn" type="button" style="flex: 1;">
             ล้างเลขที่ออก / เริ่มรอบใหม่
@@ -828,7 +1067,7 @@
         </div>
 
         <div class="sync-box">
-          <div style="font-size: 0.84rem; font-weight: 700; color: #fcd34d;">
+          <div style="font-size: 0.84rem; font-weight: 700; color: #bae6fd;">
             รหัสซิงก์สำรองสำหรับส่งให้ผู้เล่น (กรณีฉุกเฉิน)
           </div>
           <div class="sync-code-text" id="adminSyncCodeBox">GB1|...</div>
@@ -851,7 +1090,7 @@
             ลำดับเลขที่ออกไปแล้วทั้งหมด
           </div>
           <div class="history-chips" id="adminHistoryChips">
-            <span class="muted">ยังไม่มีเลขที่ออก กด "สุ่มตัวเลขใหม่" ได้เลย</span>
+            <span class="muted">ยังไม่มีเลขที่ออก กด "1. หมุนตู้กงล้อ" แล้ว "2. เปิดคันโยกรับเลข" ได้เลย</span>
           </div>
         </div>
 
@@ -906,17 +1145,17 @@
 
       <div class="drawn-banner">
         <div class="now-box" id="playerNowBox">
-          <small>เลขล่าสุด</small>
+          <small>ลูกที่ออก</small>
           <strong id="playerLatestNum">-</strong>
         </div>
         <div class="drawn-list-wrap">
           <div class="drawn-list-title">
             <span id="playerDrawnCount">เลขที่ออกไปแล้ว (0/75)</span>
-            <span style="font-size: 0.76rem; color: #fcd34d;" id="playerRuleLabel">กติกา: แถว/ทแยง + 4 มุม + วงใน</span>
-            <span style="font-size: 0.76rem; color: #94a3b8;" id="playerBoardLockLabel">สถานะ: สุ่มตารางได้</span>
+            <span style="font-size: 0.76rem; color: #fde68a;" id="playerRuleLabel">กติกา: แถว/ทแยง + 4 มุม + วงใน</span>
+            <span style="font-size: 0.76rem; color: #93c5fd;" id="playerBoardLockLabel">สถานะ: สุ่มตารางได้</span>
           </div>
           <div class="drawn-scroll" id="playerDrawnScroll">
-            <span class="muted" style="font-size: 0.8rem;">รอแอดมินสุ่มตัวเลข...</span>
+            <span class="muted" style="font-size: 0.8rem;">รอแอดมินหมุนตู้กงล้อ...</span>
           </div>
         </div>
       </div>
@@ -968,10 +1207,10 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v9_";
+    const STORAGE_PREFIX = "gift_bingo_room_v10_";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v9";
+    const CHANNEL_NAME = "gift_bingo_channel_v10";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const LINE_PATTERNS = [
@@ -1076,6 +1315,50 @@
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.055);
+    }
+
+    function playDrumSpinTick() {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.04);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.06, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    function playLeverPullSound() {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
     }
 
     function playNumberAppearSound() {
@@ -1287,6 +1570,9 @@
     let activeDbRef = null;
     let renderScheduled = false;
     let prevRenderedLatest = null;
+    let drumSpinning = false;
+    let drumReadyToRelease = false;
+    let drumSpinTickTimer = null;
 
     let roomState = createDefaultRoomState("");
 
@@ -1818,12 +2104,16 @@
     const adminRoomLabel = document.getElementById("adminRoomLabel");
     const adminLockStatus = document.getElementById("adminLockStatus");
     const adminRuleSelect = document.getElementById("adminRuleSelect");
+    const drumSpinner = document.getElementById("drumSpinner");
+    const leverUnit = document.getElementById("leverUnit");
+    const leverLabelText = document.getElementById("leverLabelText");
     const adminLatestBall = document.getElementById("adminLatestBall");
     const adminLatestNum = document.getElementById("adminLatestNum");
     const adminCountText = document.getElementById("adminCountText");
+    const adminSpinDrumBtn = document.getElementById("adminSpinDrumBtn");
+    const adminPullLeverBtn = document.getElementById("adminPullLeverBtn");
     const adminLockStartBtn = document.getElementById("adminLockStartBtn");
     const adminUnlockBtn = document.getElementById("adminUnlockBtn");
-    const adminDrawBtn = document.getElementById("adminDrawBtn");
     const adminResetRoundBtn = document.getElementById("adminResetRoundBtn");
     const adminSyncCodeBox = document.getElementById("adminSyncCodeBox");
     const copySyncCodeBtn = document.getElementById("copySyncCodeBtn");
@@ -1852,6 +2142,19 @@
     const playerStatusToast = document.getElementById("playerStatusToast");
     const playerWinnerBanner = document.getElementById("playerWinnerBanner");
     const playerWinnerText = document.getElementById("playerWinnerText");
+
+    function updateDrumControlsUi() {
+      drumSpinner.classList.toggle("spinning", drumSpinning || drumReadyToRelease);
+      adminSpinDrumBtn.disabled = drumSpinning;
+      adminPullLeverBtn.disabled = !drumReadyToRelease;
+      if (drumSpinning) {
+        leverLabelText.textContent = "กำลังหมุน...";
+      } else if (drumReadyToRelease) {
+        leverLabelText.textContent = "กดเปิดคันโยก!";
+      } else {
+        leverLabelText.textContent = "พร้อมโยก";
+      }
+    }
 
     musicToggleBtn.addEventListener("click", () => {
       if (!soundEnabled) return;
@@ -1909,6 +2212,8 @@
       lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
+      drumSpinning = false;
+      drumReadyToRelease = false;
       playersMap = loadPlayersFromStorage(code);
       const existing = loadRoomStateFromStorage(code);
       const initial = existing || createDefaultRoomState(code);
@@ -1951,6 +2256,12 @@
     leaveBtn.addEventListener("click", () => {
       removePlayerPresenceFromRoom();
       detachRoomRealtimeListener();
+      if (drumSpinTickTimer) {
+        clearInterval(drumSpinTickTimer);
+        drumSpinTickTimer = null;
+      }
+      drumSpinning = false;
+      drumReadyToRelease = false;
       currentRole = null;
       currentRoom = "";
       playerId = "";
@@ -1985,7 +2296,37 @@
       saveAndBroadcastRoomState(next);
     });
 
-    adminDrawBtn.addEventListener("click", () => {
+    adminSpinDrumBtn.addEventListener("click", () => {
+      if (drumSpinning) return;
+      drumSpinning = true;
+      drumReadyToRelease = false;
+      updateDrumControlsUi();
+
+      if (drumSpinTickTimer) clearInterval(drumSpinTickTimer);
+      drumSpinTickTimer = setInterval(() => {
+        playDrumSpinTick();
+      }, 150);
+
+      setTimeout(() => {
+        if (drumSpinTickTimer) {
+          clearInterval(drumSpinTickTimer);
+          drumSpinTickTimer = null;
+        }
+        drumSpinning = false;
+        drumReadyToRelease = true;
+        updateDrumControlsUi();
+      }, 900);
+    });
+
+    function releaseNumberFromLever() {
+      if (!drumReadyToRelease) return;
+      drumReadyToRelease = false;
+      leverUnit.classList.add("pulled");
+      playLeverPullSound();
+      setTimeout(() => {
+        leverUnit.classList.remove("pulled");
+      }, 360);
+
       let pool = Array.isArray(roomState.pool) ? roomState.pool.slice() : [];
       const drawn = Array.isArray(roomState.drawn) ? roomState.drawn.slice() : [];
 
@@ -2002,13 +2343,24 @@
         drawn: drawn,
         pool: pool
       };
+      updateDrumControlsUi();
       saveAndBroadcastRoomState(next);
-    });
+    }
+
+    adminPullLeverBtn.addEventListener("click", releaseNumberFromLever);
+    leverUnit.addEventListener("click", releaseNumberFromLever);
 
     adminResetRoundBtn.addEventListener("click", () => {
+      if (drumSpinTickTimer) {
+        clearInterval(drumSpinTickTimer);
+        drumSpinTickTimer = null;
+      }
+      drumSpinning = false;
+      drumReadyToRelease = false;
       lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
+      updateDrumControlsUi();
       const next = {
         ...createDefaultRoomState(currentRoom),
         ruleMode: roomState.ruleMode || "lines_corners_inner",
@@ -2286,6 +2638,8 @@
       const latest = drawn.length > 0 ? drawn[drawn.length - 1] : "-";
       const latestSet = new Set(drawn);
 
+      updateDrumControlsUi();
+
       adminRoomLabel.textContent = "ห้อง: " + currentRoom;
       adminRuleSelect.value = roomState.ruleMode || "lines_corners_inner";
       adminLockStatus.textContent = roomState.locked
@@ -2315,7 +2669,7 @@
       if (drawn.length === 0) {
         const empty = document.createElement("span");
         empty.className = "muted";
-        empty.textContent = 'ยังไม่มีเลขที่ออก กด "สุ่มตัวเลขใหม่" ได้เลย';
+        empty.textContent = 'ยังไม่มีเลขที่ออก กด "1. หมุนตู้กงล้อ" แล้ว "2. เปิดคันโยกรับเลข" ได้เลย';
         adminHistoryChips.appendChild(empty);
       } else {
         for (let i = drawn.length - 1; i >= 0; i--) {
@@ -2376,7 +2730,7 @@
         const wait = document.createElement("span");
         wait.className = "muted";
         wait.style.fontSize = "0.8rem";
-        wait.textContent = "รอแอดมินสุ่มตัวเลข...";
+        wait.textContent = "รอแอดมินหมุนตู้กงล้อ...";
         playerDrawnScroll.appendChild(wait);
       } else {
         for (let i = drawn.length - 1; i >= 0; i--) {
