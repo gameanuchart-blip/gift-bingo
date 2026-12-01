@@ -22,9 +22,7 @@
       --rose: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -135,42 +133,22 @@
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #ffffff;
-    }
-
-    .btn-indigo {
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-      color: #ffffff;
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #ffffff;
-    }
-
+    .btn-primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #ffffff; }
+    .btn-indigo { background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #ffffff; }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; }
     .btn-gacha {
       background: linear-gradient(135deg, #f59e0b, #ef4444);
       color: #ffffff;
       box-shadow: 0 6px 18px rgba(239, 68, 68, 0.32);
     }
-
     .btn-ghost {
       background: rgba(30, 58, 95, 0.85);
       border: 1px solid rgba(147, 197, 253, 0.3);
       color: #f1f5f9;
     }
-
     .btn-danger-sm {
       background: rgba(239, 68, 68, 0.22);
       border: 1px solid rgba(248, 113, 113, 0.55);
@@ -179,25 +157,21 @@
       font-size: 0.72rem;
       border-radius: 8px;
     }
-
     .btn-sound-on {
       background: rgba(16, 185, 129, 0.24);
       border: 1px solid rgba(52, 211, 153, 0.65);
       color: #a7f3d0;
     }
-
     .btn-sound-off {
       background: rgba(148, 163, 184, 0.2);
       border: 1px solid rgba(148, 163, 184, 0.45);
       color: #cbd5e1;
     }
-
     .btn-music-on {
       background: rgba(56, 189, 248, 0.24);
       border: 1px solid rgba(125, 211, 252, 0.65);
       color: #bae6fd;
     }
-
     .btn-music-off {
       background: rgba(148, 163, 184, 0.2);
       border: 1px solid rgba(148, 163, 184, 0.45);
@@ -221,10 +195,7 @@
       min-width: 0;
     }
 
-    .card h2 {
-      margin: 0;
-      font-size: 1.08rem;
-    }
+    .card h2 { margin: 0; font-size: 1.08rem; }
 
     .muted {
       color: var(--muted);
@@ -233,18 +204,8 @@
       margin: 0;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .field label {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      font-weight: 700;
-    }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label { font-size: 0.84rem; color: #cbd5e1; font-weight: 700; }
 
     input, select {
       font-family: "Prompt", "Noto Sans Thai", sans-serif;
@@ -258,21 +219,14 @@
       line-height: 1.4;
     }
 
-    select {
-      text-overflow: ellipsis;
-    }
+    select { text-overflow: ellipsis; }
 
     input[readonly] {
       opacity: 0.8;
       background: rgba(15, 42, 84, 0.72);
     }
 
-    .sync-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .sync-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .sync-box {
       background: rgba(6, 20, 43, 0.85);
@@ -319,9 +273,7 @@
     }
 
     @media (max-width: 900px) {
-      .admin-layout {
-        grid-template-columns: 1fr;
-      }
+      .admin-layout { grid-template-columns: 1fr; }
     }
 
     .gacha-machine-wrap {
@@ -352,13 +304,8 @@
       transform-origin: center center;
     }
 
-    .drum-spinner.spinning {
-      animation: drumSpinFast 0.42s linear infinite;
-    }
-
-    .drum-spinner.slowing {
-      animation: drumSpinSlow 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .drum-spinner.spinning { animation: drumSpinFast 0.42s linear infinite; }
+    .drum-spinner.slowing { animation: drumSpinSlow 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
     @keyframes drumSpinFast {
       0% { transform: rotate(0deg); }
@@ -437,9 +384,7 @@
       letter-spacing: -0.02em;
     }
 
-    .ball-drop-bounce {
-      animation: dropBounce 0.48s cubic-bezier(0.22, 1.28, 0.36, 1);
-    }
+    .ball-drop-bounce { animation: dropBounce 0.48s cubic-bezier(0.22, 1.28, 0.36, 1); }
 
     @keyframes dropBounce {
       0% { transform: translateY(-24px) scale(0.84); }
@@ -479,9 +424,7 @@
     }
 
     @media (max-width: 640px) {
-      .board-75 {
-        grid-template-columns: repeat(10, 1fr);
-      }
+      .board-75 { grid-template-columns: repeat(10, 1fr); }
     }
 
     .cell-75 {
@@ -519,12 +462,7 @@
       margin-bottom: 8px;
     }
 
-    .players-tools {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .players-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 
     .players-legend {
       display: flex;
@@ -534,30 +472,11 @@
       color: #cbd5e1;
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      display: inline-block;
-    }
-
-    .swatch-empty {
-      background: rgba(148, 163, 184, 0.35);
-    }
-
-    .swatch-free {
-      background: #f59e0b;
-    }
-
-    .swatch-marked {
-      background: #10b981;
-    }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .swatch-empty { background: rgba(148, 163, 184, 0.35); }
+    .swatch-free { background: #f59e0b; }
+    .swatch-marked { background: #10b981; }
 
     .players-grid {
       display: grid;
@@ -595,18 +514,8 @@
       text-overflow: ellipsis;
     }
 
-    .player-mini-meta {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .player-mini-count {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #6ee7b7;
-    }
+    .player-mini-meta { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .player-mini-count { font-size: 0.72rem; font-weight: 800; color: #6ee7b7; }
 
     .mini-board-5x5 {
       display: grid;
@@ -614,25 +523,11 @@
       gap: 3px;
     }
 
-    .mini-dot {
-      aspect-ratio: 1 / 1;
-      border-radius: 3px;
-      background: rgba(148, 163, 184, 0.22);
-    }
+    .mini-dot { aspect-ratio: 1 / 1; border-radius: 3px; background: rgba(148, 163, 184, 0.22); }
+    .mini-dot.free { background: rgba(245, 158, 11, 0.78); }
+    .mini-dot.marked { background: #10b981; }
 
-    .mini-dot.free {
-      background: rgba(245, 158, 11, 0.78);
-    }
-
-    .mini-dot.marked {
-      background: #10b981;
-    }
-
-    .player-screen {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .player-screen { display: flex; flex-direction: column; gap: 12px; }
 
     .drawn-banner {
       background: var(--card);
@@ -664,24 +559,10 @@
       line-height: 1.05;
     }
 
-    .now-box small {
-      font-size: 0.74rem;
-      font-weight: 800;
-      margin-bottom: 2px;
-    }
+    .now-box small { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; }
+    .now-box strong { font-size: 2.45rem; font-weight: 900; }
 
-    .now-box strong {
-      font-size: 2.45rem;
-      font-weight: 900;
-    }
-
-    .drawn-list-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
+    .drawn-list-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .drawn-list-title {
       display: flex;
       justify-content: space-between;
@@ -692,12 +573,7 @@
       font-weight: 700;
     }
 
-    .drawn-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .drawn-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
 
     .mini-chip {
       flex-shrink: 0;
@@ -729,12 +605,7 @@
       margin: 0 auto;
     }
 
-    .bingo-headers {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-
+    .bingo-headers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .bingo-head {
       text-align: center;
       padding: 6px 0;
@@ -746,11 +617,7 @@
       color: #e0f2fe;
     }
 
-    .bingo-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
+    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 
     .b-cell {
       aspect-ratio: 1.15 / 1;
@@ -781,9 +648,7 @@
       font-weight: 800;
     }
 
-    .b-cell.undrawn-hint {
-      opacity: 0.65;
-    }
+    .b-cell.undrawn-hint { opacity: 0.65; }
 
     .player-footer {
       max-width: 460px;
@@ -794,17 +659,8 @@
       gap: 8px;
     }
 
-    .player-btn-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    @media (max-width: 480px) {
-      .player-btn-row {
-        grid-template-columns: 1fr;
-      }
-    }
+    .player-btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 480px) { .player-btn-row { grid-template-columns: 1fr; } }
 
     .bingo-call-btn {
       width: 100%;
@@ -842,9 +698,7 @@
       gap: 8px;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -865,7 +719,7 @@
       <div class="topbar-actions" id="topActions">
         <span class="pill" id="roomPill">ยังไม่ได้เข้าห้อง</span>
         <span class="pill live" id="syncPill">เรียลไทม์พร้อมใช้งาน</span>
-        <button class="btn-music-on" id="musicToggleBtn" type="button">เพลงคลอ: เปิด</button>
+        <button class="btn-music-off" id="musicToggleBtn" type="button">เพลงคลอ: ปิด</button>
         <button class="btn-sound-on" id="soundToggleBtn" type="button">เสียง: เปิด</button>
         <button class="btn-ghost hidden" id="leaveBtn" type="button">ออกจากห้อง</button>
       </div>
@@ -875,7 +729,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อหรือกด <strong>Spacebar</strong> เพื่อออกรางวัล กงล้อจะหมุนและชะลอหยุดเอง ปล่อยลูกบอลหมายเลข 1–75 แล้วขานคำอ่านภาษาไทยชัดๆ ต่อจากลูกที่ร่วงทันที (เสียงขานเลขดังเฉพาะฝั่งแอดมิน)
+          กดหมุนกงล้อหรือกด <strong>Spacebar</strong> เพื่อออกรางวัล กงล้อจะหมุนและชะลอหยุดเอง ปล่อยลูกบอลหมายเลข 1–75 แล้วขานเลขด้วยเสียงสังเคราะห์ในตัวโค้ดทันที (เสียงดังเฉพาะฝั่งแอดมิน ไม่ต้องพึ่งเสียงพูด Windows)
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1144,11 +998,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v21_";
+    const STORAGE_PREFIX = "gift_bingo_room_v22_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v21";
+    const CHANNEL_NAME = "gift_bingo_channel_v22";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const LINE_PATTERNS = [
@@ -1209,25 +1063,158 @@
     let spinAudioTimer = null;
     let spinSlowdownTimer = null;
     let spinStepIndex = 0;
-    let currentUtterance = null;
-    let cachedThaiVoice = null;
+    let voiceScheduledTimers = [];
 
-    function numberToThaiWords(n) {
+    function numberToThaiSyllables(n) {
       const num = Number(n);
-      if (!Number.isInteger(num) || num < 1 || num > 99) return String(n);
-      const digits = ["", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
-      if (num < 10) return digits[num];
-      if (num === 10) return "สิบ";
+      if (!Number.isInteger(num) || num < 1 || num > 99) return ["เลข", String(n)];
+      const digitSyls = {
+        1: ["หนึ่ง"],
+        2: ["สอง"],
+        3: ["สาม"],
+        4: ["สี่"],
+        5: ["ห้า"],
+        6: ["หก"],
+        7: ["เจ็ด"],
+        8: ["แปด"],
+        9: ["เก้า"]
+      };
+      const out = ["เลข"];
+      if (num < 10) {
+        return out.concat(digitSyls[num]);
+      }
       if (num < 20) {
+        out.push("สิบ");
         const ones = num % 10;
-        return ones === 1 ? "สิบเอ็ด" : "สิบ" + digits[ones];
+        if (ones === 1) out.push("เอ็ด");
+        else if (ones > 1) out.push(...digitSyls[ones]);
+        return out;
       }
       const tens = Math.floor(num / 10);
       const ones = num % 10;
-      const tensWord = tens === 2 ? "ยี่สิบ" : digits[tens] + "สิบ";
-      if (ones === 0) return tensWord;
-      if (ones === 1) return tensWord + "เอ็ด";
-      return tensWord + digits[ones];
+      if (tens === 2) out.push("ยี่", "สิบ");
+      else out.push(...digitSyls[tens], "สิบ");
+      if (ones === 1) out.push("เอ็ด");
+      else if (ones > 1) out.push(...digitSyls[ones]);
+      return out;
+    }
+
+    // สังเคราะห์เสียงพูดพยางค์ไทยด้วย Web Audio Formant (ไม่ต้องพึ่ง OS TTS)
+    const SYLLABLE_PROFILES = {
+      "เลข":  { f0Start: 152, f0End: 146, f1: 420, f2: 2150, dur: 0.17, nasal: false },
+      "หนึ่ง":{ f0Start: 122, f0End: 112, f1: 310, f2: 880,  dur: 0.21, nasal: true  },
+      "สอง":  { f0Start: 150, f0End: 175, f1: 330, f2: 840,  dur: 0.22, nasal: false },
+      "สาม":  { f0Start: 152, f0End: 178, f1: 720, f2: 1240, dur: 0.23, nasal: true  },
+      "สี่":  { f0Start: 125, f0End: 108, f1: 290, f2: 2220, dur: 0.20, nasal: false },
+      "ห้า":  { f0Start: 162, f0End: 120, f1: 760, f2: 1220, dur: 0.22, nasal: false },
+      "หก":  { f0Start: 124, f0End: 110, f1: 440, f2: 960,  dur: 0.17, nasal: false },
+      "เจ็ด": { f0Start: 122, f0End: 106, f1: 580, f2: 1850, dur: 0.18, nasal: false },
+      "แปด":  { f0Start: 124, f0End: 108, f1: 740, f2: 1260, dur: 0.18, nasal: false },
+      "เก้า": { f0Start: 168, f0End: 118, f1: 680, f2: 1050, dur: 0.22, nasal: false },
+      "สิบ":  { f0Start: 122, f0End: 108, f1: 360, f2: 1450, dur: 0.18, nasal: false },
+      "ยี่":  { f0Start: 126, f0End: 106, f1: 295, f2: 2240, dur: 0.17, nasal: false },
+      "เอ็ด": { f0Start: 124, f0End: 108, f1: 560, f2: 1880, dur: 0.19, nasal: false },
+      "ยิน":  { f0Start: 148, f0End: 172, f1: 360, f2: 1960, dur: 0.16, nasal: true  },
+      "ดี":  { f0Start: 146, f0End: 144, f1: 290, f2: 2250, dur: 0.16, nasal: false },
+      "ด้วย": { f0Start: 165, f0End: 118, f1: 540, f2: 1580, dur: 0.19, nasal: false },
+      "บิง":  { f0Start: 148, f0End: 146, f1: 350, f2: 2020, dur: 0.17, nasal: true  },
+      "โก":  { f0Start: 146, f0End: 144, f1: 380, f2: 860,  dur: 0.21, nasal: false },
+      "แล้": { f0Start: 166, f0End: 122, f1: 660, f2: 1680, dur: 0.17, nasal: false },
+      "ว":    { f0Start: 148, f0End: 142, f1: 340, f2: 820,  dur: 0.15, nasal: false },
+      "ครับ": { f0Start: 154, f0End: 142, f1: 690, f2: 1220, dur: 0.19, nasal: false }
+    };
+
+    function clearScheduledVoiceTimers() {
+      while (voiceScheduledTimers.length > 0) {
+        clearTimeout(voiceScheduledTimers.pop());
+      }
+    }
+
+    function speakBuiltInSyllable(syl, startOffsetSec = 0) {
+      if (!soundEnabled || currentRole !== "admin") return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const prof = SYLLABLE_PROFILES[syl] || { f0Start: 148, f0End: 138, f1: 500, f2: 1350, dur: 0.18, nasal: false };
+      const t0 = ctx.currentTime + startOffsetSec;
+      const dur = prof.dur;
+
+      // แหล่งกำเนิดเสียง (glottal pulse แบบ sawtooth)
+      const voiceOsc = ctx.createOscillator();
+      voiceOsc.type = "sawtooth";
+      voiceOsc.frequency.setValueAtTime(prof.f0Start, t0);
+      voiceOsc.frequency.linearRampToValueAtTime(prof.f0End, t0 + dur);
+
+      // ฟิลเตอร์ฟอร์มแมนต์สระ 2 ชั้น
+      const formant1 = ctx.createBiquadFilter();
+      formant1.type = "bandpass";
+      formant1.frequency.setValueAtTime(prof.f1, t0);
+      formant1.Q.setValueAtTime(6.5, t0);
+
+      const formant2 = ctx.createBiquadFilter();
+      formant2.type = "bandpass";
+      formant2.frequency.setValueAtTime(prof.f2, t0);
+      formant2.Q.setValueAtTime(8.0, t0);
+
+      const f1Gain = ctx.createGain();
+      f1Gain.gain.setValueAtTime(1.0, t0);
+
+      const f2Gain = ctx.createGain();
+      f2Gain.gain.setValueAtTime(0.45, t0);
+
+      // ซองเสียงพูด (attack / release นุ่ม ชัด)
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0008, t0);
+      env.gain.linearRampToValueAtTime(0.42, t0 + 0.025);
+      env.gain.setValueAtTime(0.38, t0 + Math.max(0.03, dur - 0.045));
+      env.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+
+      voiceOsc.connect(formant1);
+      voiceOsc.connect(formant2);
+      formant1.connect(f1Gain);
+      formant2.connect(f2Gain);
+      f1Gain.connect(env);
+      f2Gain.connect(env);
+      env.connect(ctx.destination);
+
+      voiceOsc.start(t0);
+      voiceOsc.stop(t0 + dur + 0.02);
+
+      // เพิ่มเสียงพยัญชนะลมเบาๆ ตอนต้นพยางค์
+      const noiseLen = Math.max(0.04, Math.min(0.08, dur * 0.35));
+      const bufSize = Math.floor(ctx.sampleRate * noiseLen);
+      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "bandpass";
+      hp.frequency.setValueAtTime(syl === "สาม" || syl === "สิบ" ? 2600 : 1400, t0);
+      hp.Q.setValueAtTime(2.2, t0);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.11, t0);
+      nGain.gain.exponentialRampToValueAtTime(0.001, t0 + noiseLen);
+
+      noiseSrc.connect(hp);
+      hp.connect(nGain);
+      nGain.connect(ctx.destination);
+      noiseSrc.start(t0);
+      noiseSrc.stop(t0 + noiseLen + 0.01);
+    }
+
+    function speakBuiltInPhrase(syllables) {
+      if (!soundEnabled || currentRole !== "admin") return;
+      clearScheduledVoiceTimers();
+      let offset = 0;
+      syllables.forEach((syl) => {
+        const prof = SYLLABLE_PROFILES[syl] || { dur: 0.18 };
+        speakBuiltInSyllable(syl, offset);
+        offset += prof.dur + 0.035;
+      });
     }
 
     function ensureAudioContext() {
@@ -1321,28 +1308,6 @@
       }, 820);
     }
 
-    function playNumberChimeFallback(num) {
-      if (!soundEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99];
-      notes.forEach((freq, i) => {
-        const t = now + i * 0.085;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.13, t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.26);
-      });
-    }
-
     function playBallDropSound() {
       stopSpinAudioLoop();
       if (!soundEnabled) return;
@@ -1370,8 +1335,17 @@
       });
     }
 
+    function speakRightAfterDrop(num) {
+      if (!soundEnabled || currentRole !== "admin") return;
+      const syls = numberToThaiSyllables(num);
+      const t = setTimeout(() => {
+        speakBuiltInPhrase(syls);
+      }, 180);
+      voiceScheduledTimers.push(t);
+    }
+
     function playBingoCheerSound() {
-      if (!soundEnabled) return;
+      if (!soundEnabled || currentRole !== "admin") return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -1389,92 +1363,11 @@
         osc.start(startAt);
         osc.stop(startAt + 0.44);
       });
-    }
 
-    function pickClearThaiVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return cachedThaiVoice;
-      const thaiVoices = voices.filter((v) => /^th\b/i.test(v.lang || "") || /thai|ไทย/i.test(v.name || ""));
-      if (!thaiVoices.length) return cachedThaiVoice;
-      const clearPreferred = /(premwadee|achara|niwat|pattara|kanya|narisa|google ไทย|thai)/i;
-      cachedThaiVoice = thaiVoices.find((v) => clearPreferred.test(v.name || "")) || thaiVoices[0];
-      return cachedThaiVoice;
-    }
-
-    function warmUpSpeechEngine() {
-      if (currentRole !== "admin") return;
-      if (!("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.getVoices();
-        pickClearThaiVoice();
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-      } catch (err) {}
-    }
-
-    function speakPhraseAdminOnly(phrase, options = {}) {
-      if (!soundEnabled || currentRole !== "admin") return false;
-      if (!("speechSynthesis" in window)) return false;
-
-      try {
-        warmUpSpeechEngine();
-        if (options.cancelExisting !== false) {
-          window.speechSynthesis.cancel();
-        }
-
-        const utter = new SpeechSynthesisUtterance(phrase);
-        utter.lang = "th-TH";
-        const thaiVoice = pickClearThaiVoice();
-        if (thaiVoice) utter.voice = thaiVoice;
-        utter.rate = options.rate || 0.94;
-        utter.pitch = options.pitch || 1.04;
-        utter.volume = 1.0;
-
-        utter.onend = () => {
-          if (currentUtterance === utter) currentUtterance = null;
-        };
-        utter.onerror = () => {
-          if (currentUtterance === utter) currentUtterance = null;
-        };
-
-        currentUtterance = utter;
-        window.speechSynthesis.speak(utter);
-
-        setTimeout(() => {
-          try {
-            if (currentRole === "admin" && "speechSynthesis" in window && window.speechSynthesis.paused) {
-              window.speechSynthesis.resume();
-            }
-          } catch (err) {}
-        }, 40);
-        return true;
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function speakRightAfterDrop(num) {
-      if (!soundEnabled || currentRole !== "admin") return;
-      const phrase = "เลข " + numberToThaiWords(num);
-      const voices = ("speechSynthesis" in window && window.speechSynthesis.getVoices()) || [];
-      const hasAnyVoice = voices.length > 0;
-      const spoken = speakPhraseAdminOnly(phrase, { cancelExisting: true, rate: 0.92, pitch: 1.05 });
-      if (!spoken || !hasAnyVoice) {
-        playNumberChimeFallback(num);
-      }
-    }
-
-    function announceBingoCheerVoice() {
-      if (!soundEnabled || currentRole !== "admin") return;
-      setTimeout(() => {
-        speakPhraseAdminOnly("ยินดีด้วย บิงโกแล้วครับ", {
-          cancelExisting: false,
-          rate: 0.95,
-          pitch: 1.08
-        });
-      }, 220);
+      const t = setTimeout(() => {
+        speakBuiltInPhrase(["ยิน", "ดี", "ด้วย", "บิง", "โก", "แล้", "ว", "ครับ"]);
+      }, 340);
+      voiceScheduledTimers.push(t);
     }
 
     const BGM_MELODY = [
@@ -1556,9 +1449,7 @@
     function stopAllSoundsNow() {
       stopSpinAudioLoop();
       stopSoftBgm();
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch (err) {}
-      }
+      clearScheduledVoiceTimers();
     }
 
     function updateAudioButtonsUi() {
@@ -1576,19 +1467,12 @@
       }
     }
 
-    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
-      window.speechSynthesis.addEventListener("voiceschanged", () => {
-        pickClearThaiVoice();
-      });
-    }
-
     document.addEventListener("click", (e) => {
       const targetBtn = e.target && e.target.closest ? e.target.closest("button") : null;
       if (!targetBtn || targetBtn.disabled) return;
       if (targetBtn.id === "soundToggleBtn" || targetBtn.id === "musicToggleBtn") return;
       if (soundEnabled) {
         ensureAudioContext();
-        if (currentRole === "admin") warmUpSpeechEngine();
         playButtonPressSound();
       }
     }, true);
@@ -1702,13 +1586,8 @@
       };
     }
 
-    function roomStorageKey(code) {
-      return STORAGE_PREFIX + String(code || "").trim().toUpperCase();
-    }
-
-    function playersStorageKey(code) {
-      return STORAGE_PREFIX + String(code || "").trim().toUpperCase() + "_players";
-    }
+    function roomStorageKey(code) { return STORAGE_PREFIX + String(code || "").trim().toUpperCase(); }
+    function playersStorageKey(code) { return STORAGE_PREFIX + String(code || "").trim().toUpperCase() + "_players"; }
 
     function encodeSyncCode(state) {
       const payload = {
@@ -2144,7 +2023,6 @@
       clearGachaTimers();
       updateGachaBtnState();
       ensureAudioContext();
-      warmUpSpeechEngine();
 
       drumSpinner.classList.remove("slowing");
       drumSpinner.classList.add("spinning");
@@ -2192,7 +2070,6 @@
         e.preventDefault();
         if (!gachaBusy) {
           ensureAudioContext();
-          warmUpSpeechEngine();
           playButtonPressSound();
           triggerGachaSpin();
         }
@@ -2220,7 +2097,6 @@
       try { localStorage.setItem(SOUND_PREF_KEY, soundEnabled ? "1" : "0"); } catch (err) {}
       if (soundEnabled) {
         ensureAudioContext();
-        if (currentRole === "admin") warmUpSpeechEngine();
         playButtonPressSound();
         if (musicEnabled) startSoftBgm();
       } else {
@@ -2254,7 +2130,6 @@
       gachaBusy = false;
       clearGachaTimers();
       ensureAudioContext();
-      warmUpSpeechEngine();
       playersMap = loadPlayersFromStorage(code);
       const initial = loadRoomStateFromStorage(code) || createDefaultRoomState(code);
       initial.room = code;
@@ -2488,7 +2363,6 @@
         if (wKey !== lastAnnouncedWinnerKey) {
           lastAnnouncedWinnerKey = wKey;
           playBingoCheerSound();
-          announceBingoCheerVoice();
         }
       }
     }
