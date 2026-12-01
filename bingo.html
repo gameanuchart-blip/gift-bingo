@@ -166,7 +166,7 @@
     }
 
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.48;
       cursor: not-allowed;
       transform: none;
     }
@@ -330,7 +330,6 @@
       }
     }
 
-    /* --- Line Rangers Style Gacha Drum & Chute Drop --- */
     .gacha-machine-wrap {
       display: flex;
       flex-direction: column;
@@ -375,11 +374,11 @@
     }
 
     .drum-spinner.spinning {
-      animation: drumSpinSmooth 0.42s linear infinite;
+      animation: drumSpinSmooth 0.38s linear infinite;
     }
 
     .drum-spinner.slowing {
-      animation: drumSpinSlow 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: drumSpinSlow 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes drumSpinSmooth {
@@ -389,7 +388,7 @@
 
     @keyframes drumSpinSlow {
       0% { transform: rotate(0deg); }
-      100% { transform: rotate(220deg); }
+      100% { transform: rotate(210deg); }
     }
 
     .red-ball {
@@ -405,17 +404,17 @@
     }
 
     .drum-spinner.spinning .red-ball {
-      animation: ballChurnAnim 0.28s ease-in-out infinite alternate;
+      animation: ballChurnAnim 0.25s ease-in-out infinite alternate;
     }
 
     @keyframes ballChurnAnim {
-      0% { transform: translate(-6px, -12px) scale(0.95); }
-      100% { transform: translate(6px, 10px) scale(1.06); }
+      0% { transform: translate(-7px, -13px) scale(0.95); }
+      100% { transform: translate(7px, 11px) scale(1.06); }
     }
 
     .chute-throat {
       position: relative;
-      width: 64px;
+      width: 66px;
       height: 22px;
       margin-top: -6px;
       border-radius: 0 0 14px 14px;
@@ -926,7 +925,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดปุ่มเดียวให้กงล้อหมุน หยุดเอง และปล่อยลูกบอลตัวเลข 1–75 ร่วงลงจากช่องด้านล่าง ส่งเลขกับสถานะให้ผู้เล่นแบบเรียลไทม์ (มีรหัสซิงก์สำรองให้ด้วย)
+          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิก ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติ
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1001,7 +1000,7 @@
         </p>
 
         <button class="btn-gacha" id="adminGachaDrawBtn" type="button" style="width: 100%; padding: 12px 16px; font-size: 1rem;">
-          หมุนกงล้อ &amp; ปล่อยลูกบอล
+          หมุนกงล้อออกรางวัล
         </button>
 
         <div class="sync-row">
@@ -1043,7 +1042,7 @@
             ลำดับเลขที่ออกไปแล้วทั้งหมด
           </div>
           <div class="history-chips" id="adminHistoryChips">
-            <span class="muted">ยังไม่มีเลขที่ออก กด "หมุนกงล้อ &amp; ปล่อยลูกบอล" ได้เลย</span>
+            <span class="muted">ยังไม่มีเลขที่ออก กด "หมุนกงล้อออกรางวัล" ได้เลย</span>
           </div>
         </div>
 
@@ -1160,13 +1159,12 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v11_";
+    const STORAGE_PREFIX = "gift_bingo_room_v12_";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v11";
+    const CHANNEL_NAME = "gift_bingo_channel_v12";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
-    // --- Logo Load + Fallback ---
     const companyLogoImg = document.getElementById("companyLogoImg");
     const companyLogoFallback = document.getElementById("companyLogoFallback");
     if (companyLogoImg && companyLogoFallback) {
@@ -1202,7 +1200,6 @@
       lines_only: "เฉพาะแถว/คอลัมน์/แนวทแยง"
     };
 
-    // --- Sound, Background Music & Voice Engine ---
     let soundEnabled = (() => {
       try {
         const saved = localStorage.getItem(SOUND_PREF_KEY);
@@ -1280,7 +1277,29 @@
       osc.stop(now + 0.055);
     }
 
-    function playDrumSpinTick() {
+    function playDrumSpinTick(pitchScale = 1) {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340 * pitchScale, now);
+      osc.frequency.exponentialRampToValueAtTime(150 * pitchScale, now + 0.04);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.08, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    function playBallDropSound() {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
@@ -1289,17 +1308,17 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(360, now);
-      osc.frequency.exponentialRampToValueAtTime(175, now + 0.035);
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.055, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.04);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.045);
+      osc.stop(now + 0.16);
     }
 
     function playNumberAppearSound() {
@@ -1498,7 +1517,6 @@
       true
     );
 
-    // --- Game Logic ---
     let currentRole = null;
     let currentRoom = "";
     let playerId = "";
@@ -1513,6 +1531,7 @@
     let prevRenderedLatest = null;
     let gachaBusy = false;
     let drumTickInterval = null;
+    let drumSlowTickInterval = null;
     let drumSpinTimeout = null;
     let drumSlowTimeout = null;
 
@@ -2087,6 +2106,10 @@
         clearInterval(drumTickInterval);
         drumTickInterval = null;
       }
+      if (drumSlowTickInterval) {
+        clearInterval(drumSlowTickInterval);
+        drumSlowTickInterval = null;
+      }
       if (drumSpinTimeout) {
         clearTimeout(drumSpinTimeout);
         drumSpinTimeout = null;
@@ -2101,7 +2124,7 @@
       adminGachaDrawBtn.disabled = gachaBusy;
       adminGachaDrawBtn.textContent = gachaBusy
         ? "กงล้อกำลังหมุน..."
-        : "หมุนกงล้อ & ปล่อยลูกบอล";
+        : "หมุนกงล้อออกรางวัล";
     }
 
     musicToggleBtn.addEventListener("click", () => {
@@ -2249,14 +2272,23 @@
       drumSpinner.classList.remove("slowing");
       drumSpinner.classList.add("spinning");
 
+      playDrumSpinTick(1.05);
       drumTickInterval = setInterval(() => {
-        playDrumSpinTick();
-      }, 110);
+        playDrumSpinTick(1.0 + Math.random() * 0.15);
+      }, 95);
 
       drumSpinTimeout = setTimeout(() => {
+        if (drumTickInterval) {
+          clearInterval(drumTickInterval);
+          drumTickInterval = null;
+        }
         drumSpinner.classList.remove("spinning");
         drumSpinner.classList.add("slowing");
-      }, 850);
+
+        drumSlowTickInterval = setInterval(() => {
+          playDrumSpinTick(0.82);
+        }, 185);
+      }, 820);
 
       drumSlowTimeout = setTimeout(() => {
         clearGachaTimers();
@@ -2279,10 +2311,11 @@
           pool: pool
         };
 
+        playBallDropSound();
         gachaBusy = false;
         updateGachaBtnState();
         saveAndBroadcastRoomState(next);
-      }, 1550);
+      }, 1580);
     });
 
     adminResetRoundBtn.addEventListener("click", () => {
@@ -2369,12 +2402,12 @@
         return checkInner() ? "วงใน (แบบที่ 6)" : null;
       }
       if (mode === "lines_only") {
-        return checkLines() ? "แถว/คอลัมน์/ทแยง" : null;
+        return checkLines() ? "แถว/คอลัมน์/แนวทแยง" : null;
       }
 
       if (checkCorners()) return "4 มุม (แบบที่ 5)";
       if (checkInner()) return "วงใน (แบบที่ 6)";
-      if (checkLines()) return "แถว/คอลัมน์/ทแยง";
+      if (checkLines()) return "แถว/คอลัมน์/แนวทแยง";
       return null;
     }
 
@@ -2601,7 +2634,7 @@
       if (drawn.length === 0) {
         const empty = document.createElement("span");
         empty.className = "muted";
-        empty.textContent = 'ยังไม่มีเลขที่ออก กด "หมุนกงล้อ & ปล่อยลูกบอล" ได้เลย';
+        empty.textContent = 'ยังไม่มีเลขที่ออก กด "หมุนกงล้อออกรางวัล" ได้เลย';
         adminHistoryChips.appendChild(empty);
       } else {
         for (let i = drawn.length - 1; i >= 0; i--) {
