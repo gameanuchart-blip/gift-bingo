@@ -841,7 +841,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติพร้อมขานคำอ่านเลขโดยตรง
+          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติพร้อมขานคำอ่านเลขจากไฟล์เสียง ./audio/1.mp3–75.mp3
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1179,6 +1179,7 @@
     let spinStepIndex = 0;
     let currentUtterance = null;
     let speakRetryTimer = null;
+    let currentAudioEl = null;
 
     function numberToThaiWords(n) {
       const num = Number(n);
@@ -1440,11 +1441,15 @@
 
     function speakThaiNumberDirect(num) {
       if (!soundEnabled) return;
-      const spokenWord = numberToThaiWords(num);
+      const cleanNum = Number(num);
+      const audioSrc = "./audio/" + cleanNum + ".mp3";
 
-      if (!("speechSynthesis" in window)) {
-        playFallbackNumberTone(num);
-        return;
+      if (currentAudioEl) {
+        try {
+          currentAudioEl.pause();
+          currentAudioEl.currentTime = 0;
+        } catch (err) {}
+        currentAudioEl = null;
       }
 
       if (speakRetryTimer) {
@@ -1452,67 +1457,97 @@
         speakRetryTimer = null;
       }
 
-      const runSpeak = () => {
-        try {
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
+      const fallbackToSpeechOrTone = () => {
+        const spokenWord = numberToThaiWords(cleanNum);
+        if (!("speechSynthesis" in window)) {
+          playFallbackNumberTone(cleanNum);
+          return;
+        }
 
-          const voices = window.speechSynthesis.getVoices() || [];
-          const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
-          const voice = pickFemaleThaiVoice();
-
-          if (voices.length > 0 && thaiVoices.length === 0) {
-            playFallbackNumberTone(num);
-            return;
-          }
-
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-            window.speechSynthesis.cancel();
-          }
-
-          const utter = new SpeechSynthesisUtterance(spokenWord);
-          utter.lang = "th-TH";
-          utter.pitch = 1.15;
-          utter.rate = 0.95;
-          utter.volume = 1.0;
-          if (voice) {
-            utter.voice = voice;
-          }
-
-          let didSpeak = false;
-          utter.onstart = () => {
-            didSpeak = true;
-          };
-          utter.onend = () => {
-            currentUtterance = null;
-          };
-          utter.onerror = () => {
-            currentUtterance = null;
-            if (!didSpeak) playFallbackNumberTone(num);
-          };
-
-          currentUtterance = utter;
-          window.speechSynthesis.speak(utter);
-
-          setTimeout(() => {
-            if (!didSpeak && !window.speechSynthesis.speaking) {
-              playFallbackNumberTone(num);
+        const runSpeak = () => {
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
             }
-          }, 350);
-        } catch (err) {
-          currentUtterance = null;
-          playFallbackNumberTone(num);
+
+            const voices = window.speechSynthesis.getVoices() || [];
+            const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
+            const voice = pickFemaleThaiVoice();
+
+            if (voices.length > 0 && thaiVoices.length === 0) {
+              playFallbackNumberTone(cleanNum);
+              return;
+            }
+
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+
+            const utter = new SpeechSynthesisUtterance(spokenWord);
+            utter.lang = "th-TH";
+            utter.pitch = 1.15;
+            utter.rate = 0.95;
+            utter.volume = 1.0;
+            if (voice) {
+              utter.voice = voice;
+            }
+
+            let didSpeak = false;
+            utter.onstart = () => {
+              didSpeak = true;
+            };
+            utter.onend = () => {
+              currentUtterance = null;
+            };
+            utter.onerror = () => {
+              currentUtterance = null;
+              if (!didSpeak) playFallbackNumberTone(cleanNum);
+            };
+
+            currentUtterance = utter;
+            window.speechSynthesis.speak(utter);
+
+            setTimeout(() => {
+              if (!didSpeak && !window.speechSynthesis.speaking) {
+                playFallbackNumberTone(cleanNum);
+              }
+            }, 350);
+          } catch (err) {
+            currentUtterance = null;
+            playFallbackNumberTone(cleanNum);
+          }
+        };
+
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (err) {}
+          speakRetryTimer = setTimeout(runSpeak, 80);
+        } else {
+          runSpeak();
         }
       };
 
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (err) {}
-        speakRetryTimer = setTimeout(runSpeak, 80);
-      } else {
-        runSpeak();
+      try {
+        const audio = new Audio(audioSrc);
+        audio.preload = "auto";
+        audio.volume = 1.0;
+        currentAudioEl = audio;
+
+        audio.addEventListener("error", () => {
+          if (currentAudioEl === audio) currentAudioEl = null;
+          fallbackToSpeechOrTone();
+        }, { once: true });
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.catch(() => {
+            if (currentAudioEl === audio) currentAudioEl = null;
+            fallbackToSpeechOrTone();
+          });
+        }
+      } catch (err) {
+        fallbackToSpeechOrTone();
       }
     }
 
@@ -1615,6 +1650,13 @@
     function stopAllSoundsNow() {
       stopSpinAudioLoop();
       stopSoftBgm();
+      if (currentAudioEl) {
+        try {
+          currentAudioEl.pause();
+          currentAudioEl.currentTime = 0;
+        } catch (err) {}
+        currentAudioEl = null;
+      }
       if (speakRetryTimer) {
         clearTimeout(speakRetryTimer);
         speakRetryTimer = null;
