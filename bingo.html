@@ -1320,28 +1320,19 @@
 
     function playThaiTtsAudioFallback(spokenPhrase) {
       if (!soundEnabled) return;
-      if (fallbackAudioEl) {
-        try {
+      try {
+        if (fallbackAudioEl) {
           fallbackAudioEl.pause();
-        } catch (err) {}
-        fallbackAudioEl = null;
-      }
-      if ("speechSynthesis" in window) {
-        try {
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
-          const utter = new SpeechSynthesisUtterance(spokenPhrase);
-          utter.lang = "th-TH";
-          const thaiVoice = pickClearThaiVoice();
-          if (thaiVoice) utter.voice = thaiVoice;
-          utter.rate = 0.92;
-          utter.pitch = 1.05;
-          utter.volume = 1.0;
-          currentUtterance = utter;
-          window.speechSynthesis.speak(utter);
-        } catch (err) {}
-      }
+          fallbackAudioEl = null;
+        }
+        const url =
+          "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q=" +
+          encodeURIComponent(spokenPhrase);
+        const audio = new Audio(url);
+        audio.volume = 1.0;
+        fallbackAudioEl = audio;
+        audio.play().catch(() => {});
+      } catch (err) {}
     }
 
     function warmUpSpeechEngine() {
@@ -1349,6 +1340,13 @@
       try {
         window.speechSynthesis.getVoices();
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+        // เรียก speechSynthesis ภายในจังหวะคลิก/กดปุ่ม เพื่อปลดล็อก
+        // autoplay policy ของ Chrome/Safari ก่อนจะขานเลขหลังลูกบอลตก
+        const unlockUtterance = new SpeechSynthesisUtterance("");
+        unlockUtterance.volume = 0;
+        window.speechSynthesis.speak(unlockUtterance);
+        window.speechSynthesis.cancel();
       } catch (err) {}
     }
 
@@ -1368,6 +1366,7 @@
       const phrase = "เลข " + word;
 
       if (!("speechSynthesis" in window)) {
+        playThaiTtsAudioFallback(phrase);
         return;
       }
 
@@ -1379,13 +1378,20 @@
 
         const utter = new SpeechSynthesisUtterance(phrase);
         utter.lang = "th-TH";
+        // บางเครื่องไม่มีเสียงไทยในรายการ voices แต่ยังสามารถเลือกเสียง
+        // เริ่มต้นตาม lang ได้ การบังคับใช้ fallback ตรงนี้ทำให้ GitHub Pages
+        // เงียบเพราะเสียงจาก Google มักถูกบล็อกเมื่อเล่นหลังการหน่วงเวลา
         const thaiVoice = pickClearThaiVoice();
         if (thaiVoice) utter.voice = thaiVoice;
         utter.rate = 0.92;
         utter.pitch = 1.05;
         utter.volume = 1.0;
 
+        let started = false;
         isSpeakingNumber = true;
+        utter.onstart = () => {
+          started = true;
+        };
         utter.onend = () => {
           isSpeakingNumber = false;
           currentUtterance = null;
@@ -1393,12 +1399,21 @@
         utter.onerror = () => {
           isSpeakingNumber = false;
           currentUtterance = null;
+          if (!started) playThaiTtsAudioFallback(phrase);
         };
 
         currentUtterance = utter;
         window.speechSynthesis.speak(utter);
+
+        setTimeout(() => {
+          if (isSpeakingNumber && !started && !window.speechSynthesis.speaking) {
+            isSpeakingNumber = false;
+            playThaiTtsAudioFallback(phrase);
+          }
+        }, 500);
       } catch (err) {
         isSpeakingNumber = false;
+        playThaiTtsAudioFallback(phrase);
       }
     }
 
@@ -2131,7 +2146,9 @@
         saveAndBroadcastRoomState(next);
 
         playBallDropSound();
-        speakRightAfterDrop(nextNum);
+        setTimeout(() => {
+          speakRightAfterDrop(nextNum);
+        }, 210);
       }, 1580);
     }
 
