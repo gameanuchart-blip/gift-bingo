@@ -947,7 +947,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิก ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติ
+          กดหมุนกงล้อออกรางวัลเพียงครั้งเดียว กงล้อจะหมุนมีเสียงคลิกสมจริง ชะลอหยุดเอง และปล่อยลูกบอลหมายเลข 1–75 ร่วงลงจากช่องด้านล่างให้อัตโนมัติ
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -1216,11 +1216,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v14_";
+    const STORAGE_PREFIX = "gift_bingo_room_v15_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v14";
+    const CHANNEL_NAME = "gift_bingo_channel_v15";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const companyLogoImg = document.getElementById("companyLogoImg");
@@ -1281,6 +1281,9 @@
     let bgmStep = 0;
     let lastAnnouncedLatest = null;
     let lastAnnouncedWinnerKey = "";
+    let spinAudioTimer = null;
+    let spinSlowdownTimer = null;
+    let spinStepIndex = 0;
 
     function numberToThaiWords(n) {
       const num = Number(n);
@@ -1322,11 +1325,11 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(210, now);
-      osc.frequency.exponentialRampToValueAtTime(78, now + 0.045);
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(82, now + 0.045);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.05);
 
       osc.connect(gain);
@@ -1335,7 +1338,7 @@
       osc.stop(now + 0.055);
     }
 
-    function playDrumSpinTick(pitchScale = 1) {
+    function playRealisticSpinClick(intensity = 1, pitchMultiplier = 1) {
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
@@ -1344,39 +1347,119 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(340 * pitchScale, now);
-      osc.frequency.exponentialRampToValueAtTime(150 * pitchScale, now + 0.04);
+      const baseFreq = (265 + (spinStepIndex % 3) * 35) * pitchMultiplier;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(85 * pitchMultiplier, now + 0.032);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.08, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+      gain.gain.linearRampToValueAtTime(0.17 * intensity, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.036);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.05);
+      osc.stop(now + 0.04);
+
+      const bufferSize = Math.floor(ctx.sampleRate * 0.045);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1450 * pitchMultiplier, now);
+      filter.Q.setValueAtTime(2.2, now);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.095 * intensity, now);
+      nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.048);
+
+      spinStepIndex += 1;
+    }
+
+    function stopSpinAudioLoop() {
+      if (spinAudioTimer) {
+        clearInterval(spinAudioTimer);
+        clearTimeout(spinAudioTimer);
+        spinAudioTimer = null;
+      }
+      if (spinSlowdownTimer) {
+        clearTimeout(spinSlowdownTimer);
+        spinSlowdownTimer = null;
+      }
+    }
+
+    function startSpinAudioLoop() {
+      stopSpinAudioLoop();
+      if (!soundEnabled) return;
+      spinStepIndex = 0;
+      playRealisticSpinClick(1.05, 1.05);
+
+      spinAudioTimer = setInterval(() => {
+        playRealisticSpinClick(1.0, 0.96 + Math.random() * 0.14);
+      }, 72);
+
+      spinSlowdownTimer = setTimeout(() => {
+        if (spinAudioTimer) {
+          clearInterval(spinAudioTimer);
+          spinAudioTimer = null;
+        }
+        let slowCount = 0;
+        const slowSteps = [130, 175, 230, 300, 390];
+        const scheduleNextSlow = () => {
+          if (!soundEnabled || slowCount >= slowSteps.length) return;
+          const delay = slowSteps[slowCount++];
+          spinAudioTimer = setTimeout(() => {
+            const factor = Math.max(0.55, 1 - slowCount * 0.09);
+            playRealisticSpinClick(0.95 * factor, 0.85 * factor + 0.15);
+            scheduleNextSlow();
+          }, delay);
+        };
+        scheduleNextSlow();
+      }, 820);
     }
 
     function playBallDropSound() {
+      stopSpinAudioLoop();
       if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
 
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
+      const impacts = [
+        { offset: 0.0, freqStart: 480, freqEnd: 120, peak: 0.24, dur: 0.15 },
+        { offset: 0.16, freqStart: 390, freqEnd: 145, peak: 0.15, dur: 0.11 },
+        { offset: 0.28, freqStart: 310, freqEnd: 170, peak: 0.09, dur: 0.08 }
+      ];
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
+      impacts.forEach((imp) => {
+        const t = now + imp.offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(imp.freqStart, t);
+        osc.frequency.exponentialRampToValueAtTime(imp.freqEnd, t + imp.dur);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.16);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(imp.peak, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + imp.dur + 0.01);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + imp.dur + 0.02);
+      });
     }
 
     function playNumberAppearSound() {
@@ -1385,20 +1468,23 @@
       if (!ctx) return;
       const now = ctx.currentTime;
 
-      const osc1 = ctx.createOscillator();
-      const gain1 = ctx.createGain();
-      osc1.type = "sine";
-      osc1.frequency.setValueAtTime(523.25, now);
-      osc1.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
+      const notes = [587.33, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.055;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
 
-      gain1.gain.setValueAtTime(0.001, now);
-      gain1.gain.linearRampToValueAtTime(0.12, now + 0.012);
-      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.17, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
 
-      osc1.connect(gain1);
-      gain1.connect(ctx.destination);
-      osc1.start(now);
-      osc1.stop(now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
     }
 
     function playBingoCheerSound() {
@@ -1416,7 +1502,7 @@
         osc.frequency.setValueAtTime(freq, startAt);
 
         gain.gain.setValueAtTime(0.001, startAt);
-        gain.gain.linearRampToValueAtTime(0.13, startAt + 0.018);
+        gain.gain.linearRampToValueAtTime(0.15, startAt + 0.018);
         gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.42);
 
         osc.connect(gain);
@@ -1477,8 +1563,17 @@
     }
 
     const BGM_MELODY = [
-      523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0,
-      493.88, 0, 587.33, 0, 659.25, 587.33, 523.25, 0
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 783.99, 880.00, 783.99,
+      659.25, 783.99, 1046.50, 783.99,
+      587.33, 659.25, 523.25, 392.00
+    ];
+
+    const BGM_BASS = [
+      130.81, 0, 196.00, 0,
+      146.83, 0, 220.00, 0,
+      164.81, 0, 196.00, 0,
+      146.83, 196.00, 130.81, 0
     ];
 
     function playSoftBgmStep() {
@@ -1486,30 +1581,49 @@
       const ctx = ensureAudioContext();
       if (!ctx || ctx.state !== "running") return;
 
-      const freq = BGM_MELODY[bgmStep % BGM_MELODY.length];
+      const idx = bgmStep % BGM_MELODY.length;
       bgmStep += 1;
-      if (!freq) return;
-
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.022, now + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      const leadFreq = BGM_MELODY[idx];
+      if (leadFreq) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(leadFreq, now);
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.45);
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.042, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      }
+
+      const bassFreq = BGM_BASS[idx];
+      if (bassFreq) {
+        const bOsc = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        bOsc.type = "triangle";
+        bOsc.frequency.setValueAtTime(bassFreq, now);
+
+        bGain.gain.setValueAtTime(0.0005, now);
+        bGain.gain.linearRampToValueAtTime(0.048, now + 0.03);
+        bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+
+        bOsc.connect(bGain);
+        bGain.connect(ctx.destination);
+        bOsc.start(now);
+        bOsc.stop(now + 0.36);
+      }
     }
 
     function startSoftBgm() {
       stopSoftBgm();
       if (!soundEnabled || !musicEnabled) return;
-      bgmTimer = setInterval(playSoftBgmStep, 460);
+      bgmTimer = setInterval(playSoftBgmStep, 440);
     }
 
     function stopSoftBgm() {
@@ -1520,6 +1634,7 @@
     }
 
     function stopAllSoundsNow() {
+      stopSpinAudioLoop();
       stopSoftBgm();
       if ("speechSynthesis" in window) {
         try {
@@ -1588,8 +1703,6 @@
     let renderScheduled = false;
     let prevRenderedLatest = null;
     let gachaBusy = false;
-    let drumTickInterval = null;
-    let drumSlowTickInterval = null;
     let drumSpinTimeout = null;
     let drumSlowTimeout = null;
 
@@ -2288,14 +2401,7 @@
     }
 
     function clearGachaTimers() {
-      if (drumTickInterval) {
-        clearInterval(drumTickInterval);
-        drumTickInterval = null;
-      }
-      if (drumSlowTickInterval) {
-        clearInterval(drumSlowTickInterval);
-        drumSlowTickInterval = null;
-      }
+      stopSpinAudioLoop();
       if (drumSpinTimeout) {
         clearTimeout(drumSpinTimeout);
         drumSpinTimeout = null;
@@ -2494,23 +2600,11 @@
 
       drumSpinner.classList.remove("slowing");
       drumSpinner.classList.add("spinning");
-
-      playDrumSpinTick(1.05);
-      drumTickInterval = setInterval(() => {
-        playDrumSpinTick(1.0 + Math.random() * 0.15);
-      }, 95);
+      startSpinAudioLoop();
 
       drumSpinTimeout = setTimeout(() => {
-        if (drumTickInterval) {
-          clearInterval(drumTickInterval);
-          drumTickInterval = null;
-        }
         drumSpinner.classList.remove("spinning");
         drumSpinner.classList.add("slowing");
-
-        drumSlowTickInterval = setInterval(() => {
-          playDrumSpinTick(0.82);
-        }, 185);
       }, 820);
 
       drumSlowTimeout = setTimeout(() => {
@@ -2705,7 +2799,9 @@
         lastAnnouncedLatest = latest;
         playNumberAppearSound();
         if (currentRole === "admin") {
-          announceDrawnNumberFemale(latest);
+          setTimeout(() => {
+            announceDrawnNumberFemale(latest);
+          }, 160);
         }
       }
 
