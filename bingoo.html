@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>เกมบิงโกของขวัญปีใหม่ (Gift Bingo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-1: #06142b;
       --bg-2: #0f2a54;
-      --card: rgba(11, 31, 63, 0.92);
+      --card: rgba(11, 31, 63, 0.94);
       --card-border: rgba(147, 197, 253, 0.25);
       --text: #f8fafc;
       --muted: #cbd5e1;
@@ -26,14 +29,16 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-family: "Prompt", "Noto Sans Thai", sans-serif;
       color: var(--text);
       background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
       padding: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     .app {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -120,6 +125,7 @@
     }
 
     button {
+      font-family: "Prompt", "Noto Sans Thai", sans-serif;
       cursor: pointer;
       border: none;
       border-radius: 11px;
@@ -212,6 +218,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-width: 0;
     }
 
     .card h2 {
@@ -222,7 +229,7 @@
     .muted {
       color: var(--muted);
       font-size: 0.86rem;
-      line-height: 1.45;
+      line-height: 1.5;
       margin: 0;
     }
 
@@ -230,22 +237,29 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
 
     .field label {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: #cbd5e1;
       font-weight: 700;
     }
 
     input, select {
+      font-family: "Prompt", "Noto Sans Thai", sans-serif;
       width: 100%;
       padding: 10px 12px;
       border-radius: 11px;
       border: 1px solid rgba(147, 197, 253, 0.3);
-      background: rgba(6, 20, 43, 0.88);
+      background: rgba(6, 20, 43, 0.92);
       color: #ffffff;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    select {
+      text-overflow: ellipsis;
     }
 
     input[readonly] {
@@ -299,12 +313,12 @@
 
     .admin-layout {
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 16px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .admin-layout {
         grid-template-columns: 1fr;
       }
@@ -314,7 +328,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px 8px 6px;
+      padding: 12px 10px 8px;
       background: radial-gradient(circle at top, rgba(56, 189, 248, 0.14), rgba(6, 20, 43, 0.72));
       border: 1px solid rgba(147, 197, 253, 0.22);
       border-radius: 18px;
@@ -367,8 +381,9 @@
     }
 
     .chute-throat {
-      width: 44px;
-      height: 20px;
+      min-width: 78px;
+      padding: 3px 10px;
+      height: 22px;
       margin-top: -2px;
       background: linear-gradient(180deg, #f59e0b, #b45309);
       border-left: 3px solid #fef08a;
@@ -376,12 +391,13 @@
       border-bottom: 3px solid #fef08a;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.62rem;
-      font-weight: 900;
+      font-size: 0.7rem;
+      font-weight: 800;
       color: #1e1b08;
+      white-space: nowrap;
       z-index: 2;
     }
 
@@ -405,18 +421,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.02;
+      line-height: 1.08;
     }
 
     .latest-ball small {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-bottom: 2px;
     }
 
     .latest-ball span {
-      font-size: 2.85rem;
+      font-size: 2.75rem;
       font-weight: 900;
       letter-spacing: -0.02em;
     }
@@ -645,7 +661,7 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto;
-      line-height: 1.02;
+      line-height: 1.05;
     }
 
     .now-box small {
@@ -1128,11 +1144,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v20_";
+    const STORAGE_PREFIX = "gift_bingo_room_v21_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v20";
+    const CHANNEL_NAME = "gift_bingo_channel_v21";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const LINE_PATTERNS = [
@@ -1163,9 +1179,9 @@
     let musicEnabled = (() => {
       try {
         const saved = localStorage.getItem(MUSIC_PREF_KEY);
-        return saved === null ? true : saved === "1";
+        return saved === null ? false : saved === "1";
       } catch (err) {
-        return true;
+        return false;
       }
     })();
 
@@ -1215,11 +1231,12 @@
     }
 
     function ensureAudioContext() {
-      if (!soundEnabled && !musicEnabled) return null;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       return audioCtx;
     }
 
@@ -1231,10 +1248,10 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(82, now + 0.045);
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.045);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.12, now + 0.006);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.05);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -1254,7 +1271,7 @@
       osc.frequency.setValueAtTime(baseFreq, now);
       osc.frequency.exponentialRampToValueAtTime(85 * pitchMultiplier, now + 0.032);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.17 * intensity, now + 0.004);
+      gain.gain.linearRampToValueAtTime(0.16 * intensity, now + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.036);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -1302,6 +1319,28 @@
         };
         scheduleNextSlow();
       }, 820);
+    }
+
+    function playNumberChimeFallback(num) {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.13, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
     }
 
     function playBallDropSound() {
@@ -1376,8 +1415,8 @@
     }
 
     function speakPhraseAdminOnly(phrase, options = {}) {
-      if (!soundEnabled || currentRole !== "admin") return;
-      if (!("speechSynthesis" in window)) return;
+      if (!soundEnabled || currentRole !== "admin") return false;
+      if (!("speechSynthesis" in window)) return false;
 
       try {
         warmUpSpeechEngine();
@@ -1410,13 +1449,21 @@
             }
           } catch (err) {}
         }, 40);
-      } catch (err) {}
+        return true;
+      } catch (err) {
+        return false;
+      }
     }
 
     function speakRightAfterDrop(num) {
       if (!soundEnabled || currentRole !== "admin") return;
       const phrase = "เลข " + numberToThaiWords(num);
-      speakPhraseAdminOnly(phrase, { cancelExisting: true, rate: 0.92, pitch: 1.05 });
+      const voices = ("speechSynthesis" in window && window.speechSynthesis.getVoices()) || [];
+      const hasAnyVoice = voices.length > 0;
+      const spoken = speakPhraseAdminOnly(phrase, { cancelExisting: true, rate: 0.92, pitch: 1.05 });
+      if (!spoken || !hasAnyVoice) {
+        playNumberChimeFallback(num);
+      }
     }
 
     function announceBingoCheerVoice() {
@@ -1444,7 +1491,10 @@
     ];
 
     function playSoftBgmStep() {
-      if (!soundEnabled || !musicEnabled) return;
+      if (!soundEnabled || !musicEnabled) {
+        stopSoftBgm();
+        return;
+      }
       const ctx = ensureAudioContext();
       if (!ctx || ctx.state !== "running") return;
       const idx = bgmStep % BGM_MELODY.length;
@@ -1458,7 +1508,7 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(leadFreq, now);
         gain.gain.setValueAtTime(0.0005, now);
-        gain.gain.linearRampToValueAtTime(0.04, now + 0.04);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.36);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -1473,7 +1523,7 @@
         bOsc.type = "triangle";
         bOsc.frequency.setValueAtTime(bassFreq, now);
         bGain.gain.setValueAtTime(0.0005, now);
-        bGain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+        bGain.gain.linearRampToValueAtTime(0.035, now + 0.03);
         bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
         bOsc.connect(bGain);
         bGain.connect(ctx.destination);
@@ -1485,7 +1535,15 @@
     function startSoftBgm() {
       stopSoftBgm();
       if (!soundEnabled || !musicEnabled) return;
-      bgmTimer = setInterval(playSoftBgmStep, 440);
+      ensureAudioContext();
+      playSoftBgmStep();
+      bgmTimer = setInterval(() => {
+        if (!soundEnabled || !musicEnabled) {
+          stopSoftBgm();
+          return;
+        }
+        playSoftBgmStep();
+      }, 460);
     }
 
     function stopSoftBgm() {
@@ -1511,8 +1569,9 @@
         soundBtn.className = soundEnabled ? "btn-sound-on" : "btn-sound-off";
       }
       if (musicBtn) {
-        musicBtn.textContent = soundEnabled && musicEnabled ? "เพลงคลอ: เปิด" : "เพลงคลอ: ปิด";
-        musicBtn.className = soundEnabled && musicEnabled ? "btn-music-on" : "btn-music-off";
+        const isPlayingMusic = soundEnabled && musicEnabled;
+        musicBtn.textContent = isPlayingMusic ? "เพลงคลอ: เปิด" : "เพลงคลอ: ปิด";
+        musicBtn.className = isPlayingMusic ? "btn-music-on" : "btn-music-off";
         musicBtn.disabled = !soundEnabled;
       }
     }
@@ -1527,10 +1586,9 @@
       const targetBtn = e.target && e.target.closest ? e.target.closest("button") : null;
       if (!targetBtn || targetBtn.disabled) return;
       if (targetBtn.id === "soundToggleBtn" || targetBtn.id === "musicToggleBtn") return;
-      if (soundEnabled || musicEnabled) {
+      if (soundEnabled) {
         ensureAudioContext();
         if (currentRole === "admin") warmUpSpeechEngine();
-        if (soundEnabled && musicEnabled && !bgmTimer) startSoftBgm();
         playButtonPressSound();
       }
     }, true);
@@ -2141,11 +2199,11 @@
       }
     });
 
-    musicToggleBtn.addEventListener("click", () => {
+    musicToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       if (!soundEnabled) return;
       musicEnabled = !musicEnabled;
       try { localStorage.setItem(MUSIC_PREF_KEY, musicEnabled ? "1" : "0"); } catch (err) {}
-      updateAudioButtonsUi();
       if (musicEnabled) {
         ensureAudioContext();
         playButtonPressSound();
@@ -2153,12 +2211,13 @@
       } else {
         stopSoftBgm();
       }
+      updateAudioButtonsUi();
     });
 
-    soundToggleBtn.addEventListener("click", () => {
+    soundToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       soundEnabled = !soundEnabled;
       try { localStorage.setItem(SOUND_PREF_KEY, soundEnabled ? "1" : "0"); } catch (err) {}
-      updateAudioButtonsUi();
       if (soundEnabled) {
         ensureAudioContext();
         if (currentRole === "admin") warmUpSpeechEngine();
@@ -2167,6 +2226,7 @@
       } else {
         stopAllSoundsNow();
       }
+      updateAudioButtonsUi();
     });
 
     clearAllPlayersBtn.addEventListener("click", () => adminClearAllPlayers());
