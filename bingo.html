@@ -52,9 +52,34 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-weight: 800;
       font-size: 1.05rem;
+    }
+
+    .brand-logo-wrap {
+      height: 44px;
+      min-width: 44px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid rgba(186, 230, 253, 0.85);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      max-height: 34px;
+      max-width: 120px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+      filter: contrast(1.06) saturate(1.05);
     }
 
     .brand-badge {
@@ -792,6 +817,14 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
+        <span class="brand-logo-wrap">
+          <img
+            class="brand-logo"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7PUVEJ8nL4CflfsI1REJPCvlpushbH4qXMRSY8UqTvQ&s=10"
+            alt="โลโก้เกมบิงโก"
+            decoding="async"
+          />
+        </span>
         <span class="brand-badge">GIFT BINGO</span>
         <span>เกมบิงโกของขวัญปีใหม่</span>
       </div>
@@ -808,7 +841,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อออกรางวัล กงล้อจะหมุนและชะลอหยุดเอง ปล่อยลูกบอลหมายเลข 1–75 แล้วขานคำอ่านภาษาไทยชัดๆ หลังหมุนเสร็จ โดยไม่ขึ้นคำอ่านโชว์บนหน้าจอ
+          กดหมุนกงล้อหรือกด <strong>Spacebar</strong> เพื่อออกรางวัล กงล้อจะหมุนและชะลอหยุดเอง ปล่อยลูกบอลหมายเลข 1–75 แล้วขานคำอ่านภาษาไทยชัดๆ ต่อจากลูกที่ร่วงทันที
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -891,7 +924,7 @@
         </p>
 
         <button class="btn-gacha" id="adminGachaDrawBtn" type="button" style="width: 100%; padding: 12px 16px; font-size: 1rem;">
-          หมุนกงล้อออกรางวัล
+          หมุนกงล้อออกรางวัล (หรือกด Spacebar)
         </button>
 
         <div class="sync-row">
@@ -960,7 +993,7 @@
             ลำดับเลขที่ออกไปแล้วทั้งหมด
           </div>
           <div class="history-chips" id="adminHistoryChips">
-            <span class="muted">ยังไม่มีเลขที่ออก กด "หมุนกงล้อออกรางวัล" ได้เลย</span>
+            <span class="muted">ยังไม่มีเลขที่ออก กด "หมุนกงล้อออกรางวัล" หรือ Spacebar ได้เลย</span>
           </div>
         </div>
 
@@ -1244,9 +1277,8 @@
       if (!ctx) return;
       const now = ctx.currentTime;
       const impacts = [
-        { offset: 0.0, freqStart: 480, freqEnd: 120, peak: 0.24, dur: 0.15 },
-        { offset: 0.16, freqStart: 390, freqEnd: 145, peak: 0.15, dur: 0.11 },
-        { offset: 0.28, freqStart: 310, freqEnd: 170, peak: 0.09, dur: 0.08 }
+        { offset: 0.0, freqStart: 480, freqEnd: 120, peak: 0.24, dur: 0.12 },
+        { offset: 0.12, freqStart: 390, freqEnd: 145, peak: 0.14, dur: 0.09 }
       ];
       impacts.forEach((imp) => {
         const t = now + imp.offset;
@@ -1256,7 +1288,7 @@
         osc.frequency.setValueAtTime(imp.freqStart, t);
         osc.frequency.exponentialRampToValueAtTime(imp.freqEnd, t + imp.dur);
         gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(imp.peak, t + 0.012);
+        gain.gain.linearRampToValueAtTime(imp.peak, t + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0008, t + imp.dur + 0.01);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -1321,7 +1353,7 @@
       return thaiVoices.find((v) => clearPreferred.test(v.name || "")) || thaiVoices[0];
     }
 
-    function speakAfterSpinFinishes(num) {
+    function speakRightAfterDrop(num) {
       if (!soundEnabled) return;
       const word = numberToThaiWords(num);
       const phrase = "เลข " + word;
@@ -1346,7 +1378,7 @@
         const utter = new SpeechSynthesisUtterance(phrase);
         utter.lang = "th-TH";
         utter.voice = thaiVoice;
-        utter.rate = 0.88;
+        utter.rate = 0.92;
         utter.pitch = 1.05;
         utter.volume = 1.0;
 
@@ -1373,7 +1405,7 @@
             isSpeakingNumber = false;
             playThaiTtsAudioFallback(phrase);
           }
-        }, 420);
+        }, 500);
       } catch (err) {
         isSpeakingNumber = false;
         playThaiTtsAudioFallback(phrase);
@@ -1393,7 +1425,7 @@
           if (voice) utter.voice = voice;
           window.speechSynthesis.speak(utter);
         } catch (err) {}
-      }, 260);
+      }, 200);
     }
 
     const BGM_MELODY = [
@@ -2064,8 +2096,69 @@
 
     function updateGachaBtnState() {
       adminGachaDrawBtn.disabled = gachaBusy;
-      adminGachaDrawBtn.textContent = gachaBusy ? "กงล้อกำลังหมุน..." : "หมุนกงล้อออกรางวัล";
+      adminGachaDrawBtn.textContent = gachaBusy ? "กงล้อกำลังหมุน..." : "หมุนกงล้อออกรางวัล (หรือกด Spacebar)";
     }
+
+    function triggerGachaSpin() {
+      if (gachaBusy || currentRole !== "admin" || !currentRoom) return;
+      gachaBusy = true;
+      clearGachaTimers();
+      updateGachaBtnState();
+      ensureAudioContext();
+      warmUpSpeechEngine();
+
+      drumSpinner.classList.remove("slowing");
+      drumSpinner.classList.add("spinning");
+      startSpinAudioLoop();
+
+      drumSpinTimeout = setTimeout(() => {
+        drumSpinner.classList.remove("spinning");
+        drumSpinner.classList.add("slowing");
+      }, 820);
+
+      drumSlowTimeout = setTimeout(() => {
+        clearGachaTimers();
+        drumSpinner.classList.remove("spinning", "slowing");
+
+        let pool = Array.isArray(roomState.pool) ? roomState.pool.slice() : [];
+        const drawn = Array.isArray(roomState.drawn) ? roomState.drawn.slice() : [];
+        if (pool.length === 0) {
+          pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1));
+        }
+
+        const nextNum = pool.pop();
+        drawn.push(nextNum);
+
+        const next = {
+          ...roomState,
+          locked: true,
+          drawn,
+          pool
+        };
+
+        gachaBusy = false;
+        updateGachaBtnState();
+        saveAndBroadcastRoomState(next);
+
+        playBallDropSound();
+        setTimeout(() => {
+          speakRightAfterDrop(nextNum);
+        }, 210);
+      }, 1580);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" && e.key !== " ") return;
+      const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : "";
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (currentRole === "admin" && currentRoom && !adminView.classList.contains("hidden")) {
+        e.preventDefault();
+        if (!gachaBusy) {
+          playButtonPressSound();
+          triggerGachaSpin();
+        }
+      }
+    });
 
     musicToggleBtn.addEventListener("click", () => {
       if (!soundEnabled) return;
@@ -2204,51 +2297,7 @@
     });
 
     adminGachaDrawBtn.addEventListener("click", () => {
-      if (gachaBusy) return;
-      gachaBusy = true;
-      clearGachaTimers();
-      updateGachaBtnState();
-      ensureAudioContext();
-      warmUpSpeechEngine();
-
-      drumSpinner.classList.remove("slowing");
-      drumSpinner.classList.add("spinning");
-      startSpinAudioLoop();
-
-      drumSpinTimeout = setTimeout(() => {
-        drumSpinner.classList.remove("spinning");
-        drumSpinner.classList.add("slowing");
-      }, 820);
-
-      drumSlowTimeout = setTimeout(() => {
-        clearGachaTimers();
-        drumSpinner.classList.remove("spinning", "slowing");
-
-        let pool = Array.isArray(roomState.pool) ? roomState.pool.slice() : [];
-        const drawn = Array.isArray(roomState.drawn) ? roomState.drawn.slice() : [];
-        if (pool.length === 0) {
-          pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1));
-        }
-
-        const nextNum = pool.pop();
-        drawn.push(nextNum);
-
-        const next = {
-          ...roomState,
-          locked: true,
-          drawn,
-          pool
-        };
-
-        playBallDropSound();
-        setTimeout(() => {
-          speakAfterSpinFinishes(nextNum);
-        }, 520);
-
-        gachaBusy = false;
-        updateGachaBtnState();
-        saveAndBroadcastRoomState(next);
-      }, 1580);
+      triggerGachaSpin();
     });
 
     adminResetRoundBtn.addEventListener("click", () => {
@@ -2533,7 +2582,7 @@
       if (drawn.length === 0) {
         const empty = document.createElement("span");
         empty.className = "muted";
-        empty.textContent = 'ยังไม่มีเลขที่ออก กด "หมุนกงล้อออกรางวัล" ได้เลย';
+        empty.textContent = 'ยังไม่มีเลขที่ออก กด "หมุนกงล้อออกรางวัล" หรือ Spacebar ได้เลย';
         adminHistoryChips.appendChild(empty);
       } else {
         for (let i = drawn.length - 1; i >= 0; i--) {
