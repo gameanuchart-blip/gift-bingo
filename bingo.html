@@ -246,6 +246,11 @@
       border-color: var(--sky);
     }
 
+    input[readonly] {
+      opacity: 0.85;
+      background: rgba(15, 42, 84, 0.75);
+    }
+
     .lobby-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -315,6 +320,23 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+
+    .qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+    }
+
+    .qr-panel img {
+      width: 172px;
+      height: 172px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px;
+      display: block;
     }
 
     .admin-layout {
@@ -940,8 +962,16 @@
       <div class="card">
         <h2>เข้าเล่นสำหรับพนักงาน / ผู้เล่น</h2>
         <p class="muted">
-          กรอกชื่อเล่นและรหัสห้อง กระดาน 5×5 จะสุ่มเลข 1–75 แบบกระจายทั่วแผ่นพร้อมช่อง FREE ตรงกลาง กดสุ่มกระดานใหม่ได้จนกว่าแอดมินจะเริ่มเกม
+          หากเปิดจากลิงก์เชิญหรือสแกน QR Code รหัสห้องจะถูกเติมให้ทันที กรอกแค่ชื่อเล่นก็เข้ากระดาน 5×5 ได้เลย และถ้าหลุดหรือรีเฟรชสามารถกลับมาเล่นต่อได้
         </p>
+        <div id="resumeSessionBox" class="sync-box hidden">
+          <div style="font-size: 0.84rem; font-weight: 700; color: #fde68a;" id="resumeSessionText">
+            พบกระดานเดิมที่ค้างอยู่
+          </div>
+          <button class="btn-emerald" id="resumeSessionBtn" type="button">
+            กลับเข้าห้องเดิมทันที (กู้คืนกระดาน)
+          </button>
+        </div>
         <div class="field">
           <label for="playerNameInput">ชื่อเล่น / แผนก</label>
           <input id="playerNameInput" type="text" maxlength="30" placeholder="เช่น พลอย - HR" />
@@ -1013,9 +1043,36 @@
         </div>
 
         <div class="sync-row">
+          <button class="btn-ghost" id="adminToggleJoinLockBtn" type="button" style="flex: 1;">
+            สถานะห้อง: เปิดรับคนเข้า
+          </button>
+        </div>
+
+        <div class="sync-row">
           <button class="btn-ghost" id="adminResetRoundBtn" type="button" style="flex: 1;">
             ล้างเลขที่ออก / เริ่มรอบใหม่
           </button>
+        </div>
+
+        <div class="sync-box" id="inviteBox">
+          <div style="font-size: 0.84rem; font-weight: 700; color: #bae6fd;">
+            ลิงก์เชิญและ QR Code เข้าห้อง (ไม่ต้องกรอกรหัสเอง)
+          </div>
+          <div class="sync-code-text" id="inviteLinkText">-</div>
+          <div class="sync-row">
+            <button class="btn-indigo" id="copyInviteLinkBtn" type="button" style="flex: 1;">
+              คัดลอกลิงก์เชิญ
+            </button>
+            <button class="btn-ghost" id="toggleQrBtn" type="button">
+              ซ่อน/แสดง QR
+            </button>
+          </div>
+          <div class="qr-panel" id="inviteQrWrap">
+            <img id="inviteQrImg" alt="QR Code สำหรับเข้าห้อง" />
+            <span class="muted" style="font-size: 0.76rem; text-align: center;">
+              สแกน QR แล้วกรอกแค่ชื่อเล่นก็เข้าห้องได้ทันที
+            </span>
+          </div>
         </div>
 
         <div class="sync-box">
@@ -1159,10 +1216,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v12_";
+    const STORAGE_PREFIX = "gift_bingo_room_v13_";
+    const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v12";
+    const CHANNEL_NAME = "gift_bingo_channel_v13";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const companyLogoImg = document.getElementById("companyLogoImg");
@@ -1550,6 +1608,7 @@
       return {
         room: roomCode,
         locked: false,
+        joinLocked: false,
         ruleMode: "lines_corners_inner",
         drawn: [],
         pool: shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1)),
@@ -1600,6 +1659,42 @@
       return "p_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
     }
 
+    function savePlayerSession() {
+      if (currentRole !== "player" || !currentRoom || !playerId) return;
+      try {
+        localStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({
+            room: String(currentRoom).toUpperCase(),
+            playerId,
+            playerName,
+            board: playerBoard,
+            autoMarkEnabled,
+            savedAt: Date.now()
+          })
+        );
+      } catch (err) {}
+    }
+
+    function loadPlayerSession(targetRoom) {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (!s || !s.playerId || !Array.isArray(s.board) || s.board.length !== 25) return null;
+        if (targetRoom && String(s.room).toUpperCase() !== String(targetRoom).toUpperCase()) return null;
+        return s;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function clearPlayerSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch (err) {}
+    }
+
     function buildDotSnapshot(board, matchedRuleLabel) {
       const dots = Array.from({ length: 25 }, (_, idx) => {
         if (idx === 12) return "F";
@@ -1629,6 +1724,7 @@
       const payload = {
         r: state.room,
         l: state.locked ? 1 : 0,
+        jl: state.joinLocked ? 1 : 0,
         m: state.ruleMode || "lines_corners_inner",
         d: state.drawn,
         w: state.winner,
@@ -1665,6 +1761,7 @@
       return {
         room: String(parsed.r || currentRoom || "0000").toUpperCase(),
         locked: Boolean(parsed.l),
+        joinLocked: Boolean(parsed.jl),
         ruleMode: parsed.m || "lines_corners_inner",
         drawn: drawnClean,
         pool: pool,
@@ -1675,6 +1772,7 @@
 
     function syncPlayerPresenceToRoom() {
       if (currentRole !== "player" || !currentRoom || !playerId) return;
+      savePlayerSession();
       const cleanCode = String(currentRoom).trim().toUpperCase();
       const snap = buildDotSnapshot(playerBoard, getMatchedBingoRuleLabel());
 
@@ -1801,6 +1899,7 @@
           const stateChanged = applyIncomingRoomState({
             room: cleanCode,
             locked: Boolean(val.locked),
+            joinLocked: Boolean(val.joinLocked),
             ruleMode: val.ruleMode || "lines_corners_inner",
             drawn: drawnList,
             pool: poolList,
@@ -1837,6 +1936,7 @@
 
       const sig = JSON.stringify({
         l: Boolean(nextState.locked),
+        jl: Boolean(nextState.joinLocked),
         m: nextState.ruleMode,
         d: nextState.drawn || [],
         w: nextState.winner || null
@@ -1848,6 +1948,7 @@
         set(ref(db, "rooms/" + cleanCode + "/state"), {
           room: cleanCode,
           locked: Boolean(nextState.locked),
+          joinLocked: Boolean(nextState.joinLocked),
           ruleMode: nextState.ruleMode,
           drawn: Array.isArray(nextState.drawn) ? nextState.drawn : [],
           pool: Array.isArray(nextState.pool) ? nextState.pool : [],
@@ -1856,6 +1957,7 @@
         }).catch(() => {});
 
         set(ref(db, "rooms/" + cleanCode + "/locked"), Boolean(nextState.locked)).catch(() => {});
+        set(ref(db, "rooms/" + cleanCode + "/joinLocked"), Boolean(nextState.joinLocked)).catch(() => {});
         set(ref(db, "rooms/" + cleanCode + "/ruleMode"), nextState.ruleMode).catch(() => {});
         set(ref(db, "rooms/" + cleanCode + "/drawn"), Array.isArray(nextState.drawn) ? nextState.drawn : []).catch(() => {});
         set(ref(db, "rooms/" + cleanCode + "/pool"), Array.isArray(nextState.pool) ? nextState.pool : []).catch(() => {});
@@ -1938,6 +2040,7 @@
 
       const sig = JSON.stringify({
         l: Boolean(incoming.locked),
+        jl: Boolean(incoming.joinLocked),
         m: incoming.ruleMode || "lines_corners_inner",
         d: incoming.drawn || [],
         w: incoming.winner || null
@@ -1948,6 +2051,7 @@
       roomState = {
         room: String(incoming.room).toUpperCase(),
         locked: Boolean(incoming.locked),
+        joinLocked: Boolean(incoming.joinLocked),
         ruleMode: incoming.ruleMode || "lines_corners_inner",
         drawn: Array.isArray(incoming.drawn) ? incoming.drawn : [],
         pool: Array.isArray(incoming.pool) ? incoming.pool : [],
@@ -1978,6 +2082,7 @@
         }
         playerBoard = nextBoard;
 
+        savePlayerSession();
         if (boardChanged) {
           syncPlayerPresenceToRoom();
         }
@@ -2041,7 +2146,7 @@
     });
 
     window.addEventListener("beforeunload", () => {
-      removePlayerPresenceFromRoom();
+      savePlayerSession();
       stopAllSoundsNow();
     });
 
@@ -2058,6 +2163,9 @@
     const randomRoomCodeBtn = document.getElementById("randomRoomCodeBtn");
     const createRoomBtn = document.getElementById("createRoomBtn");
 
+    const resumeSessionBox = document.getElementById("resumeSessionBox");
+    const resumeSessionText = document.getElementById("resumeSessionText");
+    const resumeSessionBtn = document.getElementById("resumeSessionBtn");
     const playerNameInput = document.getElementById("playerNameInput");
     const joinRoomInput = document.getElementById("joinRoomInput");
     const joinRoomBtn = document.getElementById("joinRoomBtn");
@@ -2072,7 +2180,13 @@
     const adminGachaDrawBtn = document.getElementById("adminGachaDrawBtn");
     const adminLockStartBtn = document.getElementById("adminLockStartBtn");
     const adminUnlockBtn = document.getElementById("adminUnlockBtn");
+    const adminToggleJoinLockBtn = document.getElementById("adminToggleJoinLockBtn");
     const adminResetRoundBtn = document.getElementById("adminResetRoundBtn");
+    const inviteLinkText = document.getElementById("inviteLinkText");
+    const copyInviteLinkBtn = document.getElementById("copyInviteLinkBtn");
+    const toggleQrBtn = document.getElementById("toggleQrBtn");
+    const inviteQrWrap = document.getElementById("inviteQrWrap");
+    const inviteQrImg = document.getElementById("inviteQrImg");
     const adminSyncCodeBox = document.getElementById("adminSyncCodeBox");
     const copySyncCodeBtn = document.getElementById("copySyncCodeBtn");
     const adminHistoryChips = document.getElementById("adminHistoryChips");
@@ -2100,6 +2214,78 @@
     const playerStatusToast = document.getElementById("playerStatusToast");
     const playerWinnerBanner = document.getElementById("playerWinnerBanner");
     const playerWinnerText = document.getElementById("playerWinnerText");
+
+    function buildInviteUrl(roomCode) {
+      const cleanCode = String(roomCode || "").trim().toUpperCase();
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("room", cleanCode);
+      return url.toString();
+    }
+
+    function updateInvitePanel(roomCode) {
+      if (!roomCode) return;
+      const inviteUrl = buildInviteUrl(roomCode);
+      inviteLinkText.textContent = inviteUrl;
+      inviteQrImg.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" +
+        encodeURIComponent(inviteUrl);
+    }
+
+    function applyRoomFromQueryIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      const queryRoom = (params.get("room") || "").trim().toUpperCase();
+      if (!queryRoom) return;
+      joinRoomInput.value = queryRoom;
+      joinRoomInput.readOnly = true;
+    }
+
+    function refreshResumeSessionPanel() {
+      const queryRoom = (new URLSearchParams(window.location.search).get("room") || "").trim().toUpperCase();
+      const session = loadPlayerSession(queryRoom || null);
+      if (session && session.room) {
+        resumeSessionBox.classList.remove("hidden");
+        resumeSessionText.textContent =
+          "พบกระดานเดิม: ห้อง " + session.room + " (" + (session.playerName || "ผู้เล่น") + ")";
+      } else {
+        resumeSessionBox.classList.add("hidden");
+      }
+    }
+
+    function enterPlayerWithSession(code, session, customName) {
+      const cleanCode = String(code).trim().toUpperCase();
+      currentRole = "player";
+      currentRoom = cleanCode;
+      lastAppliedSignature = "";
+      lastAnnouncedWinnerKey = "";
+      prevRenderedLatest = null;
+
+      const existing = loadRoomStateFromStorage(cleanCode);
+      roomState = existing || createDefaultRoomState(cleanCode);
+      lastAnnouncedLatest =
+        Array.isArray(roomState.drawn) && roomState.drawn.length > 0
+          ? roomState.drawn[roomState.drawn.length - 1]
+          : null;
+
+      if (session && Array.isArray(session.board) && session.board.length === 25) {
+        playerId = session.playerId;
+        playerName = (customName || session.playerName || "ผู้เล่น").trim();
+        autoMarkEnabled = session.autoMarkEnabled !== false;
+        playerBoard = applyAutoMarksToBoard(session.board, roomState.drawn);
+      } else {
+        playerId = generatePlayerId();
+        playerName = (customName || "ผู้เล่น").trim();
+        autoMarkEnabled = true;
+        playerBoard = applyAutoMarksToBoard(generateScatteredBoard(), roomState.drawn);
+      }
+
+      playersMap = loadPlayersFromStorage(cleanCode);
+      if (soundEnabled && musicEnabled) startSoftBgm();
+      attachRoomRealtimeListener(cleanCode);
+      syncPlayerPresenceToRoom();
+      scheduleRender();
+    }
 
     function clearGachaTimers() {
       if (drumTickInterval) {
@@ -2170,6 +2356,8 @@
 
     adminRoomInput.value = gen4Code();
     joinRoomInput.value = adminRoomInput.value;
+    applyRoomFromQueryIfPresent();
+    refreshResumeSessionPanel();
 
     randomRoomCodeBtn.addEventListener("click", () => {
       adminRoomInput.value = gen4Code();
@@ -2195,6 +2383,12 @@
       saveAndBroadcastRoomState(initial);
     });
 
+    resumeSessionBtn.addEventListener("click", () => {
+      const session = loadPlayerSession(null);
+      if (!session || !session.room) return;
+      enterPlayerWithSession(session.room, session, playerNameInput.value || session.playerName);
+    });
+
     joinRoomBtn.addEventListener("click", () => {
       const code = (joinRoomInput.value || "").trim().toUpperCase();
       if (!code) {
@@ -2202,30 +2396,33 @@
         return;
       }
       const name = (playerNameInput.value || "ผู้เล่น").trim();
-      currentRole = "player";
-      currentRoom = code;
-      playerId = generatePlayerId();
-      playerName = name;
-      lastAppliedSignature = "";
-      lastAnnouncedWinnerKey = "";
-      prevRenderedLatest = null;
+      const localRoom = loadRoomStateFromStorage(code);
+      const existingSession = loadPlayerSession(code);
+      const isReturningPlayer =
+        Boolean(existingSession && existingSession.playerId) ||
+        Boolean(
+          existingSession &&
+            playersMap &&
+            Object.values(playersMap).some((p) => p && p.id === existingSession.playerId)
+        );
 
-      const existing = loadRoomStateFromStorage(code);
-      roomState = existing || createDefaultRoomState(code);
-      lastAnnouncedLatest =
-        Array.isArray(roomState.drawn) && roomState.drawn.length > 0
-          ? roomState.drawn[roomState.drawn.length - 1]
-          : null;
-      playerBoard = applyAutoMarksToBoard(generateScatteredBoard(), roomState.drawn);
-      playersMap = loadPlayersFromStorage(code);
-      if (soundEnabled && musicEnabled) startSoftBgm();
-      attachRoomRealtimeListener(code);
-      syncPlayerPresenceToRoom();
-      scheduleRender();
+      if (roomState.room === code && roomState.joinLocked && !isReturningPlayer) {
+        alert("ห้องนี้ถูกแอดมินล็อกรับผู้เล่นใหม่แล้วครับ");
+        return;
+      }
+      if (localRoom && localRoom.joinLocked && !isReturningPlayer) {
+        alert("ห้องนี้ถูกแอดมินล็อกรับผู้เล่นใหม่แล้วครับ");
+        return;
+      }
+
+      enterPlayerWithSession(code, isReturningPlayer ? existingSession : null, name);
     });
 
     leaveBtn.addEventListener("click", () => {
-      removePlayerPresenceFromRoom();
+      if (currentRole === "player") {
+        removePlayerPresenceFromRoom();
+        clearPlayerSession();
+      }
       detachRoomRealtimeListener();
       clearGachaTimers();
       gachaBusy = false;
@@ -2236,6 +2433,7 @@
       lastAnnouncedLatest = null;
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
+      refreshResumeSessionPanel();
       scheduleRender();
     });
 
@@ -2261,6 +2459,31 @@
         locked: false
       };
       saveAndBroadcastRoomState(next);
+    });
+
+    adminToggleJoinLockBtn.addEventListener("click", () => {
+      const next = {
+        ...roomState,
+        joinLocked: !Boolean(roomState.joinLocked)
+      };
+      saveAndBroadcastRoomState(next);
+    });
+
+    copyInviteLinkBtn.addEventListener("click", async () => {
+      const urlText = buildInviteUrl(currentRoom);
+      try {
+        await navigator.clipboard.writeText(urlText);
+        copyInviteLinkBtn.textContent = "คัดลอกลิงก์แล้ว!";
+        setTimeout(() => {
+          copyInviteLinkBtn.textContent = "คัดลอกลิงก์เชิญ";
+        }, 1400);
+      } catch (err) {
+        alert("ลิงก์เชิญ: " + urlText);
+      }
+    });
+
+    toggleQrBtn.addEventListener("click", () => {
+      inviteQrWrap.classList.toggle("hidden");
     });
 
     adminGachaDrawBtn.addEventListener("click", () => {
@@ -2329,7 +2552,8 @@
       const next = {
         ...createDefaultRoomState(currentRoom),
         ruleMode: roomState.ruleMode || "lines_corners_inner",
-        locked: false
+        locked: false,
+        joinLocked: Boolean(roomState.joinLocked)
       };
       saveAndBroadcastRoomState(next);
     });
@@ -2422,6 +2646,7 @@
         syncPlayerPresenceToRoom();
         setToast("เปิดติ๊กอัตโนมัติแล้ว • ระบบจะติ๊กเลขที่ออกให้ทันที");
       } else {
+        savePlayerSession();
         setToast("ปิดติ๊กอัตโนมัติแล้ว • กดจิ้มเลขที่ออกเองได้เลย");
       }
       scheduleRender();
@@ -2504,6 +2729,7 @@
         leaveBtn.classList.add("hidden");
         roomPill.textContent = "ยังไม่ได้เข้าห้อง";
         syncPill.textContent = "เรียลไทม์พร้อมใช้งาน";
+        refreshResumeSessionPanel();
         return;
       }
 
@@ -2604,6 +2830,7 @@
       const latestSet = new Set(drawn);
 
       updateGachaBtnState();
+      updateInvitePanel(currentRoom);
 
       adminRoomLabel.textContent = "ห้อง: " + currentRoom;
       adminRuleSelect.value = roomState.ruleMode || "lines_corners_inner";
@@ -2611,6 +2838,11 @@
         ? "สถานะ: ล็อกกระดานแล้ว"
         : "สถานะ: ยังไม่ล็อกกระดาน";
       adminLockStatus.className = roomState.locked ? "pill locked" : "pill";
+
+      adminToggleJoinLockBtn.textContent = roomState.joinLocked
+        ? "สถานะห้อง: ล็อกไม่รับคนใหม่ (กดเพื่อเปิด)"
+        : "สถานะห้อง: เปิดรับคนเข้า (กดเพื่อล็อก)";
+      adminToggleJoinLockBtn.className = roomState.joinLocked ? "btn-gacha" : "btn-ghost";
 
       const isNewLatest = latest !== "-" && latest !== prevRenderedLatest;
       adminLatestNum.textContent = String(latest);
