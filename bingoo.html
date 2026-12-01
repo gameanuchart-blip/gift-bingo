@@ -3,94 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>เกมบิงโกของขวัญปีใหม่ (Gift Bingo)</title>
+  <title>เกมบิงโกของขวัญปีใหม่ - GIFT BINGO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800;900&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-1: #06142b;
-      --bg-2: #0f2a54;
-      --card: rgba(11, 31, 63, 0.94);
-      --card-border: rgba(147, 197, 253, 0.25);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #38bdf8;
-      --accent-2: #2563eb;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #ef4444;
+      --bg-top: #071936;
+      --bg-mid: #0c274e;
+      --bg-bottom: #06142b;
+      --card: rgba(12, 34, 68, 0.88);
+      --card-border: rgba(147, 197, 253, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fde047;
+      --gold-soft: rgba(253, 224, 71, 0.45);
+      --accent-blue: #2563eb;
+      --accent-indigo: #4f46e5;
+      --accent-emerald: #059669;
+      --accent-red: #dc2626;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      font-family: "Prompt", "Noto Sans Thai", sans-serif;
+      padding: 0;
+      min-height: 100%;
+      font-family: "IBM Plex Sans Thai", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.55;
+      letter-spacing: -0.005em;
       color: var(--text);
-      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
-      padding: 14px;
-      line-height: 1.5;
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
       -webkit-font-smoothing: antialiased;
     }
 
+    button, input, select {
+      font-family: inherit;
+      letter-spacing: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .app {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
+      padding: 16px 18px 40px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .topbar {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(9, 27, 54, 0.86);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.05rem;
+      gap: 11px;
+      min-width: 0;
     }
 
     .brand-logo-wrap {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid rgba(253, 224, 71, 0.55);
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
       background: #ffffff;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      padding: 4px;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .brand-logo {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
     .brand-badge {
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
-      color: #ffffff;
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       padding: 3px 8px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
     }
 
     .topbar-actions {
@@ -101,152 +140,211 @@
     }
 
     .pill {
+      font-size: 0.78rem;
+      font-weight: 500;
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: rgba(30, 58, 95, 0.85);
-      border: 1px solid rgba(147, 197, 253, 0.28);
+      background: rgba(30, 58, 95, 0.78);
+      border: 1px solid rgba(147, 197, 253, 0.24);
       color: #e2e8f0;
+      white-space: nowrap;
     }
 
     .pill.live {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: rgba(52, 211, 153, 0.6);
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
       color: #a7f3d0;
     }
 
     .pill.locked {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.5);
       color: #fde68a;
     }
 
-    button {
-      font-family: "Prompt", "Noto Sans Thai", sans-serif;
-      cursor: pointer;
-      border: none;
-      border-radius: 11px;
-      padding: 9px 13px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #ffffff; }
-    .btn-indigo { background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #ffffff; }
-    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; }
-    .btn-gacha {
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.32);
-    }
-    .btn-ghost {
-      background: rgba(30, 58, 95, 0.85);
-      border: 1px solid rgba(147, 197, 253, 0.3);
-      color: #f1f5f9;
-    }
+    .btn-primary,
+    .btn-indigo,
+    .btn-emerald,
+    .btn-ghost,
+    .btn-gacha,
+    .btn-sound-on,
+    .btn-sound-off,
+    .btn-music-on,
+    .btn-music-off,
     .btn-danger-sm {
-      background: rgba(239, 68, 68, 0.22);
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      color: #fecaca;
-      padding: 4px 8px;
-      font-size: 0.72rem;
-      border-radius: 8px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 8px 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
     }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      color: #ffffff;
+      border: 1px solid rgba(165, 180, 252, 0.35);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 42, 84, 0.75);
+      color: #e2e8f0;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(30, 58, 95, 0.92);
+    }
+
+    .btn-gacha {
+      background: linear-gradient(135deg, #d97706, #dc2626);
+      color: #ffffff;
+      border: 1px solid rgba(254, 240, 138, 0.72);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.24);
+      font-weight: 600;
+    }
+
     .btn-sound-on {
-      background: rgba(16, 185, 129, 0.24);
-      border: 1px solid rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.2);
       color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.45);
     }
+
     .btn-sound-off {
-      background: rgba(148, 163, 184, 0.2);
-      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(100, 116, 139, 0.22);
       color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
     }
+
     .btn-music-on {
-      background: rgba(56, 189, 248, 0.24);
-      border: 1px solid rgba(125, 211, 252, 0.65);
-      color: #bae6fd;
+      background: rgba(59, 130, 246, 0.24);
+      color: #bfdbfe;
+      border: 1px solid rgba(147, 197, 253, 0.45);
     }
+
     .btn-music-off {
-      background: rgba(148, 163, 184, 0.2);
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      color: #cbd5e1;
+      background: rgba(15, 42, 84, 0.65);
+      color: #94a3b8;
+      border: 1px solid rgba(147, 197, 253, 0.2);
+    }
+
+    .btn-danger-sm {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.36);
     }
 
     .lobby-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .lobby-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      min-width: 0;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.28);
     }
 
-    .card h2 { margin: 0; font-size: 1.08rem; }
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
 
     .muted {
-      color: var(--muted);
-      font-size: 0.86rem;
-      line-height: 1.5;
       margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 400;
     }
 
-    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .field label { font-size: 0.84rem; color: #cbd5e1; font-weight: 700; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-    input, select {
-      font-family: "Prompt", "Noto Sans Thai", sans-serif;
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    input[type="text"],
+    select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(147, 197, 253, 0.3);
-      background: rgba(6, 20, 43, 0.92);
-      color: #ffffff;
-      font-size: 0.88rem;
-      line-height: 1.4;
+      border-radius: 10px;
+      border: 1px solid rgba(147, 197, 253, 0.26);
+      background: rgba(6, 20, 43, 0.88);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 400;
+      outline: none;
     }
 
-    select { text-overflow: ellipsis; }
-
-    input[readonly] {
-      opacity: 0.8;
-      background: rgba(15, 42, 84, 0.72);
+    input[type="text"]:focus,
+    select:focus {
+      border-color: rgba(96, 165, 250, 0.72);
     }
 
-    .sync-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sync-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
     .sync-box {
-      background: rgba(6, 20, 43, 0.85);
-      border: 1px solid rgba(147, 197, 253, 0.22);
+      background: rgba(6, 20, 43, 0.78);
+      border: 1px solid rgba(147, 197, 253, 0.2);
       border-radius: 12px;
-      padding: 10px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
     .sync-code-text {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.74rem;
-      color: #fde68a;
-      word-break: break-all;
-      background: rgba(15, 23, 42, 0.9);
-      padding: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 8px;
-      border: 1px solid rgba(253, 230, 138, 0.25);
+      padding: 7px 9px;
+      word-break: break-all;
+      user-select: all;
     }
 
     .qr-panel {
@@ -254,36 +352,42 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding-top: 4px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(147, 197, 253, 0.28);
     }
 
-    .qr-panel img {
-      width: 148px;
-      height: 148px;
-      border-radius: 12px;
+    #inviteQrCanvas {
+      width: 176px;
+      height: 176px;
+      border-radius: 10px;
       background: #ffffff;
-      padding: 6px;
+      border: 2px solid rgba(253, 224, 71, 0.7);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
     }
 
     .admin-layout {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 380px minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
-      .admin-layout { grid-template-columns: 1fr; }
+    @media (max-width: 920px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
     }
 
     .gacha-machine-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px 10px 8px;
-      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.14), rgba(6, 20, 43, 0.72));
-      border: 1px solid rgba(147, 197, 253, 0.22);
-      border-radius: 18px;
+      padding: 14px 10px 10px;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.12), rgba(6, 20, 43, 0.75));
+      border: 1px solid rgba(147, 197, 253, 0.2);
+      border-radius: 16px;
     }
 
     .drum-globe {
@@ -291,9 +395,9 @@
       width: 144px;
       height: 144px;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.42), rgba(56, 189, 248, 0.14) 48%, rgba(15, 42, 84, 0.85) 95%);
-      border: 4px solid rgba(253, 224, 71, 0.72);
-      box-shadow: inset 0 10px 22px rgba(255, 255, 255, 0.22), inset 0 -14px 24px rgba(2, 6, 23, 0.65), 0 10px 24px rgba(2, 6, 23, 0.45);
+      background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.42), rgba(56, 189, 248, 0.14) 48%, rgba(15, 42, 84, 0.86) 95%);
+      border: 2.5px solid rgba(253, 224, 71, 0.72);
+      box-shadow: inset 0 10px 22px rgba(255, 255, 255, 0.2), inset 0 -14px 24px rgba(2, 6, 23, 0.65), 0 10px 24px rgba(2, 6, 23, 0.42);
       overflow: hidden;
     }
 
@@ -304,8 +408,13 @@
       transform-origin: center center;
     }
 
-    .drum-spinner.spinning { animation: drumSpinFast 0.42s linear infinite; }
-    .drum-spinner.slowing { animation: drumSpinSlow 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .drum-spinner.spinning {
+      animation: drumSpinFast 0.42s linear infinite;
+    }
+
+    .drum-spinner.slowing {
+      animation: drumSpinSlow 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
 
     @keyframes drumSpinFast {
       0% { transform: rotate(0deg); }
@@ -333,16 +442,16 @@
       height: 22px;
       margin-top: -2px;
       background: linear-gradient(180deg, #f59e0b, #b45309);
-      border-left: 3px solid #fef08a;
-      border-right: 3px solid #fef08a;
-      border-bottom: 3px solid #fef08a;
+      border-left: 2px solid #fef08a;
+      border-right: 2px solid #fef08a;
+      border-bottom: 2px solid #fef08a;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 800;
+      font-size: 0.72rem;
+      font-weight: 600;
       color: #1e1b08;
       white-space: nowrap;
       z-index: 2;
@@ -361,8 +470,8 @@
       height: 104px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #fef08a, #f59e0b 58%, #b45309);
-      border: 4px solid #fef08a;
-      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.48);
+      border: 2.5px solid #fef08a;
+      box-shadow: 0 12px 26px rgba(245, 158, 11, 0.36);
       color: #1e1b08;
       display: flex;
       flex-direction: column;
@@ -372,19 +481,21 @@
     }
 
     .latest-ball small {
-      font-size: 0.76rem;
-      font-weight: 800;
-      opacity: 0.92;
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.9;
       margin-bottom: 2px;
     }
 
     .latest-ball span {
-      font-size: 2.75rem;
-      font-weight: 900;
+      font-size: 2.4rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .ball-drop-bounce { animation: dropBounce 0.48s cubic-bezier(0.22, 1.28, 0.36, 1); }
+    .ball-drop-bounce {
+      animation: dropBounce 0.48s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
 
     @keyframes dropBounce {
       0% { transform: translateY(-24px) scale(0.84); }
@@ -403,10 +514,10 @@
 
     .chip {
       background: rgba(30, 58, 95, 0.85);
-      border: 1px solid rgba(147, 197, 253, 0.28);
+      border: 1px solid rgba(147, 197, 253, 0.25);
       color: #f1f5f9;
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 500;
       padding: 4px 10px;
       border-radius: 999px;
     }
@@ -415,16 +526,19 @@
       background: linear-gradient(135deg, #ef4444, #dc2626);
       border-color: #fde047;
       color: #ffffff;
+      font-weight: 600;
     }
 
     .board-75 {
       display: grid;
-      grid-template-columns: repeat(15, 1fr);
+      grid-template-columns: repeat(15, minmax(0, 1fr));
       gap: 4px;
     }
 
     @media (max-width: 640px) {
-      .board-75 { grid-template-columns: repeat(10, 1fr); }
+      .board-75 {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
     }
 
     .cell-75 {
@@ -434,23 +548,24 @@
       border: 1px solid rgba(147, 197, 253, 0.16);
       color: #94a3b8;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 400;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .cell-75.drawn {
-      background: rgba(16, 185, 129, 0.24);
-      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.58);
       color: #a7f3d0;
+      font-weight: 500;
     }
 
     .cell-75.latest {
       background: linear-gradient(135deg, #f59e0b, #ef4444);
       border-color: #fef08a;
       color: #ffffff;
-      font-weight: 900;
+      font-weight: 600;
     }
 
     .players-header-row {
@@ -462,7 +577,12 @@
       margin-bottom: 8px;
     }
 
-    .players-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .players-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
     .players-legend {
       display: flex;
@@ -472,8 +592,19 @@
       color: #cbd5e1;
     }
 
-    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
-    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
     .swatch-empty { background: rgba(148, 163, 184, 0.35); }
     .swatch-free { background: #f59e0b; }
     .swatch-marked { background: #10b981; }
@@ -496,7 +627,7 @@
 
     .player-mini-card.has-bingo {
       border-color: #34d399;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.24);
     }
 
     .player-mini-top {
@@ -508,14 +639,24 @@
 
     .player-mini-name {
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .player-mini-meta { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .player-mini-count { font-size: 0.72rem; font-weight: 800; color: #6ee7b7; }
+    .player-mini-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .player-mini-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #6ee7b7;
+    }
 
     .mini-board-5x5 {
       display: grid;
@@ -523,19 +664,28 @@
       gap: 3px;
     }
 
-    .mini-dot { aspect-ratio: 1 / 1; border-radius: 3px; background: rgba(148, 163, 184, 0.22); }
+    .mini-dot {
+      aspect-ratio: 1 / 1;
+      border-radius: 3px;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
     .mini-dot.free { background: rgba(245, 158, 11, 0.78); }
     .mini-dot.marked { background: #10b981; }
 
-    .player-screen { display: flex; flex-direction: column; gap: 12px; }
+    .player-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
     .drawn-banner {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 14px;
       display: grid;
-      grid-template-columns: 118px 1fr;
+      grid-template-columns: 118px minmax(0, 1fr);
       gap: 14px;
       align-items: center;
       max-width: 580px;
@@ -548,8 +698,8 @@
       height: 112px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #fef08a, #f59e0b 58%, #b45309);
-      border: 4px solid #fef08a;
-      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.42);
+      border: 2.5px solid #fef08a;
+      box-shadow: 0 12px 26px rgba(245, 158, 11, 0.34);
       color: #1e1b08;
       display: flex;
       flex-direction: column;
@@ -559,10 +709,24 @@
       line-height: 1.05;
     }
 
-    .now-box small { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; }
-    .now-box strong { font-size: 2.45rem; font-weight: 900; }
+    .now-box small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
 
-    .drawn-list-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .now-box strong {
+      font-size: 2.3rem;
+      font-weight: 700;
+    }
+
+    .drawn-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .drawn-list-title {
       display: flex;
       justify-content: space-between;
@@ -570,19 +734,24 @@
       flex-wrap: wrap;
       gap: 6px;
       font-size: 0.84rem;
-      font-weight: 700;
+      font-weight: 500;
     }
 
-    .drawn-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .drawn-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
 
     .mini-chip {
       flex-shrink: 0;
       padding: 4px 9px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 500;
       background: rgba(15, 42, 84, 0.92);
-      border: 1px solid rgba(147, 197, 253, 0.28);
+      border: 1px solid rgba(147, 197, 253, 0.25);
       color: #f0f9ff;
     }
 
@@ -590,12 +759,13 @@
       background: linear-gradient(135deg, #ef4444, #dc2626);
       color: #ffffff;
       border-color: #fde047;
+      font-weight: 600;
     }
 
     .player-board-card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -605,28 +775,37 @@
       margin: 0 auto;
     }
 
-    .bingo-headers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .bingo-headers {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
     .bingo-head {
       text-align: center;
       padding: 6px 0;
       border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      background: rgba(37, 99, 235, 0.32);
-      border: 1px solid rgba(147, 197, 253, 0.4);
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: rgba(37, 99, 235, 0.28);
+      border: 1px solid rgba(147, 197, 253, 0.34);
       color: #e0f2fe;
     }
 
-    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
 
     .b-cell {
       aspect-ratio: 1.15 / 1;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1px solid rgba(147, 197, 253, 0.25);
       background: rgba(6, 20, 43, 0.92);
       color: #f8fafc;
-      font-size: 1.02rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -634,21 +813,23 @@
     }
 
     .b-cell.free {
-      background: rgba(245, 158, 11, 0.24);
-      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.6);
       color: #fde68a;
-      font-size: 0.82rem;
-      font-weight: 800;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     .b-cell.marked {
       background: linear-gradient(135deg, #059669, #10b981);
       border-color: #6ee7b7;
       color: #04130d;
-      font-weight: 800;
+      font-weight: 600;
     }
 
-    .b-cell.undrawn-hint { opacity: 0.65; }
+    .b-cell.undrawn-hint {
+      opacity: 0.65;
+    }
 
     .player-footer {
       max-width: 460px;
@@ -659,37 +840,46 @@
       gap: 8px;
     }
 
-    .player-btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 480px) { .player-btn-row { grid-template-columns: 1fr; } }
+    .player-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .player-btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
 
     .bingo-call-btn {
       width: 100%;
-      padding: 13px 16px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d97706, #dc2626);
       color: #ffffff;
-      border: 2px solid #fde047;
-      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+      border: 1.5px solid #fde047;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.28);
     }
 
     .status-toast {
       font-size: 0.84rem;
       color: #bae6fd;
       background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 11px;
       padding: 8px 12px;
       text-align: center;
     }
 
     .winner-banner {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(37, 99, 235, 0.28));
-      border: 1px solid rgba(52, 211, 153, 0.65);
-      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(37, 99, 235, 0.26));
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      border-radius: 12px;
       padding: 10px 14px;
-      font-weight: 700;
+      font-weight: 600;
       color: #a7f3d0;
       display: flex;
       justify-content: space-between;
@@ -698,7 +888,9 @@
       gap: 8px;
     }
 
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -714,7 +906,7 @@
           />
         </span>
         <span class="brand-badge">GIFT BINGO</span>
-        <span>เกมบิงโกของขวัญปีใหม่</span>
+        <span class="brand-title">เกมบิงโกของขวัญปีใหม่</span>
       </div>
       <div class="topbar-actions" id="topActions">
         <span class="pill" id="roomPill">ยังไม่ได้เข้าห้อง</span>
@@ -729,7 +921,7 @@
       <div class="card">
         <h2>สร้างห้องสำหรับแอดมิน / พิธีกร</h2>
         <p class="muted">
-          กดหมุนกงล้อหรือกด <strong>Spacebar</strong> เพื่อออกรางวัล กงล้อจะหมุนและชะลอหยุดเอง ปล่อยลูกบอลหมายเลข 1–75 แล้วขานเลขด้วยเสียงสังเคราะห์ในตัวโค้ดทันที (เสียงดังเฉพาะฝั่งแอดมิน ไม่ต้องพึ่งเสียงพูด Windows)
+          กดหมุนกงล้อหรือกด <strong>Spacebar</strong> เพื่อออกรางวัล กงล้อจะหมุนและชะลอหยุดเอง ปล่อยลูกบอลหมายเลข 1–75 แล้วขานเลขทันที (เสียงดังเฉพาะฝั่งแอดมิน)
         </p>
         <div class="field">
           <label for="adminRoomInput">รหัสห้อง (4 หลัก)</label>
@@ -744,10 +936,10 @@
       <div class="card">
         <h2>เข้าเล่นสำหรับพนักงาน / ผู้เล่น</h2>
         <p class="muted">
-          หากเปิดจากลิงก์เชิญหรือสแกน QR Code รหัสห้องจะถูกเติมให้ทันที กรอกแค่ชื่อเล่นก็เข้ากระดาน 5×5 ได้เลย และถ้าหลุดหรือรีเฟรชสามารถกลับมาเล่นต่อได้
+          หากเปิดจากลิงก์เชิญหรือสแกน QR Code ระบบจะเชื่อมห้องให้อัตโนมัติหรือกรอกชื่อเล่นแล้วเข้ากระดาน 5×5 ได้ทันที และถ้าหลุดหรือรีเฟรชสามารถกลับมาเล่นต่อได้
         </p>
         <div id="resumeSessionBox" class="sync-box hidden">
-          <div style="font-size: 0.84rem; font-weight: 700; color: #fde68a;" id="resumeSessionText">
+          <div style="font-size: 0.84rem; font-weight: 600; color: #fde68a;" id="resumeSessionText">
             พบกระดานเดิมที่ค้างอยู่
           </div>
           <button class="btn-emerald" id="resumeSessionBtn" type="button">
@@ -811,7 +1003,7 @@
           ออกไปแล้ว 0 / 75 หมายเลข
         </p>
 
-        <button class="btn-gacha" id="adminGachaDrawBtn" type="button" style="width: 100%; padding: 12px 16px; font-size: 1rem;">
+        <button class="btn-gacha" id="adminGachaDrawBtn" type="button" style="width: 100%; padding: 12px 16px; font-size: 0.98rem;">
           หมุนกงล้อออกรางวัล (หรือกด Spacebar)
         </button>
 
@@ -837,8 +1029,8 @@
         </div>
 
         <div class="sync-box" id="inviteBox">
-          <div style="font-size: 0.84rem; font-weight: 700; color: #bae6fd;">
-            ลิงก์เชิญและ QR Code เข้าห้อง (ไม่ต้องกรอกรหัสเอง)
+          <div style="font-size: 0.84rem; font-weight: 600; color: #bae6fd;">
+            ลิงก์เชิญและ QR Code เข้าห้อง
           </div>
           <div class="sync-code-text" id="inviteLinkText">-</div>
           <div class="sync-row">
@@ -850,16 +1042,16 @@
             </button>
           </div>
           <div class="qr-panel" id="inviteQrWrap">
-            <img id="inviteQrImg" alt="QR Code สำหรับเข้าห้อง" />
+            <canvas id="inviteQrCanvas" width="180" height="180" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
             <span class="muted" style="font-size: 0.76rem; text-align: center;">
-              สแกน QR แล้วกรอกแค่ชื่อเล่นก็เข้าห้องได้ทันที
+              สแกน QR แล้วเข้าห้องได้ทันที
             </span>
           </div>
         </div>
 
         <div class="sync-box">
-          <div style="font-size: 0.84rem; font-weight: 700; color: #bae6fd;">
-            รหัสซิงก์สำรองสำหรับส่งให้ผู้เล่น (กรณีฉุกเฉิน)
+          <div style="font-size: 0.84rem; font-weight: 600; color: #bae6fd;">
+            รหัสซิงก์สำรองสำหรับส่งให้ผู้เล่น
           </div>
           <div class="sync-code-text" id="adminSyncCodeBox">GB1|...</div>
           <div class="sync-row">
@@ -877,7 +1069,7 @@
         </div>
 
         <div>
-          <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 6px;">
+          <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 6px;">
             ลำดับเลขที่ออกไปแล้วทั้งหมด
           </div>
           <div class="history-chips" id="adminHistoryChips">
@@ -886,7 +1078,7 @@
         </div>
 
         <div>
-          <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 8px;">
+          <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">
             ตารางตัวเลข 1–75
           </div>
           <div class="board-75" id="adminBoard75"></div>
@@ -894,7 +1086,7 @@
 
         <div>
           <div class="players-header-row">
-            <div style="font-size: 0.9rem; font-weight: 700;" id="adminPlayersCountLabel">
+            <div style="font-size: 0.9rem; font-weight: 600;" id="adminPlayersCountLabel">
               ผู้เล่นในห้อง (0 คน)
             </div>
             <div class="players-tools">
@@ -998,11 +1190,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v22_";
+    const STORAGE_PREFIX = "gift_bingo_room_v23_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v22";
+    const CHANNEL_NAME = "gift_bingo_channel_v23";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const LINE_PATTERNS = [
@@ -1065,24 +1257,200 @@
     let spinStepIndex = 0;
     let voiceScheduledTimers = [];
 
+    const GF256_EXP = new Uint8Array(512);
+    const GF256_LOG = new Uint8Array(256);
+    (() => {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF256_EXP[i] = x;
+        GF256_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF256_EXP[i] = GF256_EXP[i - 255];
+    })();
+
+    function gfMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return GF256_EXP[(GF256_LOG[a] + GF256_LOG[b]) % 255];
+    }
+
+    function rsGeneratorPoly(ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = GF256_EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return poly.slice(1);
+    }
+
+    function rsComputeEc(dataBytes, ecLen) {
+      const gen = rsGeneratorPoly(ecLen);
+      const ecc = new Array(ecLen).fill(0);
+      for (let i = 0; i < dataBytes.length; i++) {
+        const factor = dataBytes[i] ^ ecc[0];
+        for (let j = 0; j < ecLen - 1; j++) {
+          ecc[j] = ecc[j + 1] ^ gfMul(gen[j], factor);
+        }
+        ecc[ecLen - 1] = gfMul(gen[ecLen - 1], factor);
+      }
+      return ecc;
+    }
+
+    function buildQrMatrixV3(text) {
+      const rawBytes = Array.from(new TextEncoder().encode(String(text || "")).slice(0, 52));
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+      pushBits(0b0100, 4);
+      pushBits(rawBytes.length, 8);
+      rawBytes.forEach((b) => pushBits(b, 8));
+      pushBits(0, Math.min(4, 55 * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const padBytes = [0xec, 0x11];
+      let padIdx = 0;
+      while (bits.length < 55 * 8) {
+        pushBits(padBytes[padIdx % 2], 8);
+        padIdx++;
+      }
+
+      const dataCodewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byteVal = 0;
+        for (let b = 0; b < 8; b++) byteVal = (byteVal << 1) | bits[i + b];
+        dataCodewords.push(byteVal);
+      }
+
+      const ecCodewords = rsComputeEc(dataCodewords, 15);
+      const allCodewords = dataCodewords.concat(ecCodewords);
+      const allBits = [];
+      allCodewords.forEach((cw) => {
+        for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+      });
+
+      const size = 29;
+      const grid = Array.from({ length: size }, () => Array(size).fill(null));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const placeFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = inBox && (isBorder || isCenter);
+            reserved[rr][cc] = true;
+          }
+        }
+      };
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        const bit = i % 2 === 0;
+        if (!reserved[6][i]) { grid[6][i] = bit; reserved[6][i] = true; }
+        if (!reserved[i][6]) { grid[i][6] = bit; reserved[i][6] = true; }
+      }
+
+      grid[21][8] = true;
+      reserved[21][8] = true;
+
+      for (let i = 0; i < 9; i++) {
+        if (i < size) { reserved[8][i] = true; reserved[i][8] = true; }
+      }
+      for (let i = 0; i < 8; i++) {
+        reserved[8][size - 1 - i] = true;
+        reserved[size - 1 - i][8] = true;
+      }
+
+      let bitPtr = 0;
+      let dirUp = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        for (let step = 0; step < size; step++) {
+          const row = dirUp ? size - 1 - step : step;
+          for (let offset = 0; offset < 2; offset++) {
+            const c = col - offset;
+            if (!reserved[row][c]) {
+              const rawBit = bitPtr < allBits.length ? allBits[bitPtr++] : 0;
+              const masked = (row + c) % 2 === 0 ? (rawBit ^ 1) : rawBit;
+              grid[row][c] = masked === 1;
+            }
+          }
+        }
+        dirUp = !dirUp;
+      }
+
+      const fmtVal = 0x77c0;
+      const fmtBits = [];
+      for (let i = 14; i >= 0; i--) fmtBits.push(((fmtVal >> i) & 1) === 1);
+
+      const horCoords = [
+        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+        [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
+      ];
+      const verCoords = [
+        [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8], [size - 5, 8], [size - 6, 8], [size - 7, 8],
+        [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+      ];
+      for (let i = 0; i < 15; i++) {
+        const [hr, hc] = horCoords[i];
+        grid[hr][hc] = fmtBits[i];
+        const [vr, vc] = verCoords[i];
+        grid[vr][vc] = fmtBits[i];
+      }
+
+      return grid;
+    }
+
+    function renderQrCanvas(canvas, text) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      const matrix = buildQrMatrixV3(text);
+      const count = matrix.length;
+      const quiet = 2;
+      const cellSize = Math.floor(Math.min(w, h) / (count + quiet * 2));
+      const totalPx = cellSize * count;
+      const startX = Math.floor((w - totalPx) / 2);
+      const startY = Math.floor((h - totalPx) / 2);
+
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(startX + c * cellSize, startY + r * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+    }
+
     function numberToThaiSyllables(n) {
       const num = Number(n);
       if (!Number.isInteger(num) || num < 1 || num > 99) return ["เลข", String(n)];
       const digitSyls = {
-        1: ["หนึ่ง"],
-        2: ["สอง"],
-        3: ["สาม"],
-        4: ["สี่"],
-        5: ["ห้า"],
-        6: ["หก"],
-        7: ["เจ็ด"],
-        8: ["แปด"],
-        9: ["เก้า"]
+        1: ["หนึ่ง"], 2: ["สอง"], 3: ["สาม"], 4: ["สี่"], 5: ["ห้า"],
+        6: ["หก"], 7: ["เจ็ด"], 8: ["แปด"], 9: ["เก้า"]
       };
       const out = ["เลข"];
-      if (num < 10) {
-        return out.concat(digitSyls[num]);
-      }
+      if (num < 10) return out.concat(digitSyls[num]);
       if (num < 20) {
         out.push("สิบ");
         const ones = num % 10;
@@ -1099,7 +1467,6 @@
       return out;
     }
 
-    // สังเคราะห์เสียงพูดพยางค์ไทยด้วย Web Audio Formant (ไม่ต้องพึ่ง OS TTS)
     const SYLLABLE_PROFILES = {
       "เลข":  { f0Start: 152, f0End: 146, f1: 420, f2: 2150, dur: 0.17, nasal: false },
       "หนึ่ง":{ f0Start: 122, f0End: 112, f1: 310, f2: 880,  dur: 0.21, nasal: true  },
@@ -1139,13 +1506,11 @@
       const t0 = ctx.currentTime + startOffsetSec;
       const dur = prof.dur;
 
-      // แหล่งกำเนิดเสียง (glottal pulse แบบ sawtooth)
       const voiceOsc = ctx.createOscillator();
       voiceOsc.type = "sawtooth";
       voiceOsc.frequency.setValueAtTime(prof.f0Start, t0);
       voiceOsc.frequency.linearRampToValueAtTime(prof.f0End, t0 + dur);
 
-      // ฟิลเตอร์ฟอร์มแมนต์สระ 2 ชั้น
       const formant1 = ctx.createBiquadFilter();
       formant1.type = "bandpass";
       formant1.frequency.setValueAtTime(prof.f1, t0);
@@ -1162,7 +1527,6 @@
       const f2Gain = ctx.createGain();
       f2Gain.gain.setValueAtTime(0.45, t0);
 
-      // ซองเสียงพูด (attack / release นุ่ม ชัด)
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0008, t0);
       env.gain.linearRampToValueAtTime(0.42, t0 + 0.025);
@@ -1180,7 +1544,6 @@
       voiceOsc.start(t0);
       voiceOsc.stop(t0 + dur + 0.02);
 
-      // เพิ่มเสียงพยัญชนะลมเบาๆ ตอนต้นพยางค์
       const noiseLen = Math.max(0.04, Math.min(0.08, dur * 0.35));
       const bufSize = Math.floor(ctx.sampleRate * noiseLen);
       const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
@@ -1915,7 +2278,7 @@
     const copyInviteLinkBtn = document.getElementById("copyInviteLinkBtn");
     const toggleQrBtn = document.getElementById("toggleQrBtn");
     const inviteQrWrap = document.getElementById("inviteQrWrap");
-    const inviteQrImg = document.getElementById("inviteQrImg");
+    const inviteQrCanvas = document.getElementById("inviteQrCanvas");
     const adminSyncCodeBox = document.getElementById("adminSyncCodeBox");
     const copySyncCodeBtn = document.getElementById("copySyncCodeBtn");
     const adminHistoryChips = document.getElementById("adminHistoryChips");
@@ -1950,6 +2313,7 @@
       url.search = "";
       url.hash = "";
       url.searchParams.set("room", cleanCode);
+      url.searchParams.set("autologin", "1");
       return url.toString();
     }
 
@@ -1957,14 +2321,20 @@
       if (!roomCode) return;
       const inviteUrl = buildInviteUrl(roomCode);
       inviteLinkText.textContent = inviteUrl;
-      inviteQrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" + encodeURIComponent(inviteUrl);
+      renderQrCanvas(inviteQrCanvas, inviteUrl);
     }
 
     function applyRoomFromQueryIfPresent() {
-      const queryRoom = (new URLSearchParams(window.location.search).get("room") || "").trim().toUpperCase();
+      const params = new URLSearchParams(window.location.search);
+      const queryRoom = (params.get("room") || "").trim().toUpperCase();
       if (!queryRoom) return;
       joinRoomInput.value = queryRoom;
       joinRoomInput.readOnly = true;
+
+      if (params.get("autologin") === "1") {
+        const existingSession = loadPlayerSession(queryRoom);
+        enterPlayerWithSession(queryRoom, existingSession, existingSession ? existingSession.playerName : "ผู้เล่น");
+      }
     }
 
     function refreshResumeSessionPanel() {
@@ -2203,7 +2573,7 @@
       const urlText = buildInviteUrl(currentRoom);
       try {
         await navigator.clipboard.writeText(urlText);
-        copyInviteLinkBtn.textContent = "คัดลอกลิงก์แล้ว!";
+        copyInviteLinkBtn.textContent = "คัดลอกลิงก์แล้ว";
         setTimeout(() => { copyInviteLinkBtn.textContent = "คัดลอกลิงก์เชิญ"; }, 1400);
       } catch (err) {
         alert("ลิงก์เชิญ: " + urlText);
@@ -2212,6 +2582,9 @@
 
     toggleQrBtn.addEventListener("click", () => {
       inviteQrWrap.classList.toggle("hidden");
+      if (!inviteQrWrap.classList.contains("hidden") && currentRoom) {
+        renderQrCanvas(inviteQrCanvas, buildInviteUrl(currentRoom));
+      }
     });
 
     adminGachaDrawBtn.addEventListener("click", () => {
@@ -2242,7 +2615,7 @@
       const text = adminSyncCodeBox.textContent || "";
       try {
         await navigator.clipboard.writeText(text);
-        copySyncCodeBtn.textContent = "คัดลอกแล้ว!";
+        copySyncCodeBtn.textContent = "คัดลอกแล้ว";
         setTimeout(() => { copySyncCodeBtn.textContent = "คัดลอกรหัสซิงก์"; }, 1400);
       } catch (err) {
         playerSyncInput.value = text;
