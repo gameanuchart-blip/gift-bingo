@@ -1320,13 +1320,6 @@
 
     function playThaiTtsAudioFallback(spokenPhrase) {
       if (!soundEnabled) return;
-      try {
-        if (fallbackAudioEl) {
-          fallbackAudioEl.pause();
-          fallbackAudioEl = null;
-        }
-        function playThaiTtsAudioFallback(spokenPhrase) {
-      if (!soundEnabled) return;
       if (fallbackAudioEl) {
         try {
           fallbackAudioEl.pause();
@@ -1406,81 +1399,6 @@
         window.speechSynthesis.speak(utter);
       } catch (err) {
         isSpeakingNumber = false;
-      }
-    }
-      if (!soundEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.getVoices();
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      } catch (err) {}
-    }
-
-    function pickClearThaiVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
-      const thaiVoices = voices.filter((v) => /th/i.test(v.lang || ""));
-      if (!thaiVoices.length) return null;
-      const clearPreferred = /(kanya|narisa|premwadee|google ไทย|thai)/i;
-      return thaiVoices.find((v) => clearPreferred.test(v.name || "")) || thaiVoices[0];
-    }
-
-    function speakRightAfterDrop(num) {
-      if (!soundEnabled) return;
-      const word = numberToThaiWords(num);
-      const phrase = "เลข " + word;
-
-      if (!("speechSynthesis" in window)) {
-        playThaiTtsAudioFallback(phrase);
-        return;
-      }
-
-      try {
-        window.speechSynthesis.cancel();
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-
-        const thaiVoice = pickClearThaiVoice();
-        if (!thaiVoice) {
-          playThaiTtsAudioFallback(phrase);
-          return;
-        }
-
-        const utter = new SpeechSynthesisUtterance(phrase);
-        utter.lang = "th-TH";
-        utter.voice = thaiVoice;
-        utter.rate = 0.92;
-        utter.pitch = 1.05;
-        utter.volume = 1.0;
-
-        let started = false;
-        isSpeakingNumber = true;
-        utter.onstart = () => {
-          started = true;
-        };
-        utter.onend = () => {
-          isSpeakingNumber = false;
-          currentUtterance = null;
-        };
-        utter.onerror = () => {
-          isSpeakingNumber = false;
-          currentUtterance = null;
-          if (!started) playThaiTtsAudioFallback(phrase);
-        };
-
-        currentUtterance = utter;
-        window.speechSynthesis.speak(utter);
-
-        setTimeout(() => {
-          if (isSpeakingNumber && !started && !window.speechSynthesis.speaking) {
-            isSpeakingNumber = false;
-            playThaiTtsAudioFallback(phrase);
-          }
-        }, 500);
-      } catch (err) {
-        isSpeakingNumber = false;
-        playThaiTtsAudioFallback(phrase);
       }
     }
 
@@ -2213,9 +2131,7 @@
         saveAndBroadcastRoomState(next);
 
         playBallDropSound();
-        setTimeout(() => {
-          speakRightAfterDrop(nextNum);
-        }, 210);
+        speakRightAfterDrop(nextNum);
       }, 1580);
     }
 
