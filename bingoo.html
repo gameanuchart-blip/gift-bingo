@@ -315,13 +315,15 @@
       border: 1px dashed rgba(147, 197, 253, 0.4);
     }
 
-    #inviteQrCanvas {
-      width: 260px;
-      height: 260px;
+    #inviteQrImg {
+      width: 240px;
+      height: 240px;
+      padding: 8px;
       border-radius: 12px;
       background: #ffffff;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-      image-rendering: pixelated;
+      object-fit: contain;
+      display: block;
     }
 
     .admin-layout {
@@ -1052,7 +1054,8 @@
             </button>
           </div>
           <div class="qr-panel" id="inviteQrWrap">
-            <canvas id="inviteQrCanvas" width="260" height="260" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
+            <img id="inviteQrImg" alt="QR Code สำหรับเข้าห้อง" decoding="async" />
+            <canvas id="inviteQrCanvas" width="240" height="240" class="hidden" aria-hidden="true"></canvas>
             <span class="muted" style="font-size: 0.76rem; text-align: center;">
               สแกน QR แล้วตั้งชื่อเข้าห้องได้ทันที
             </span>
@@ -1254,66 +1257,40 @@
     let spinStepIndex = 0;
     let voiceScheduledTimers = [];
 
-    function renderQrFallbackImage(canvas, cleanText) {
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      const size = canvas.width;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, size, size);
-        ctx.drawImage(img, 0, 0, size, size);
-      };
-      img.onerror = () => {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "13px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("โหลด QR Code ไม่สำเร็จ", size / 2, size / 2);
-      };
-      img.src =
-        "https://api.qrserver.com/v1/create-qr-code/?size=" +
-        size +
-        "x" +
-        size +
-        "&ecc=L&margin=12&data=" +
-        encodeURIComponent(cleanText);
+    function buildQrImageUrlFromLink(linkText) {
+      const cleanText = String(linkText || "").trim();
+      if (!cleanText) return "";
+      return (
+        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&ecc=L&margin=12&data=" +
+        encodeURIComponent(cleanText)
+      );
     }
 
-    function renderQrCanvas(canvas, text) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      const size = canvas.width;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
+    function renderQrFromLinkText(linkText) {
+      const qrImgEl = document.getElementById("inviteQrImg");
+      const qrCanvasEl = document.getElementById("inviteQrCanvas");
+      const cleanText = String(linkText || "").trim();
+      if (!qrImgEl) return;
 
-      const cleanText = String(text || "").trim();
-      if (!cleanText) return;
+      if (!cleanText) {
+        qrImgEl.removeAttribute("src");
+        return;
+      }
 
-      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+      qrImgEl.src = buildQrImageUrlFromLink(cleanText);
+
+      if (qrCanvasEl && window.QRCode && typeof window.QRCode.toCanvas === "function") {
         window.QRCode.toCanvas(
-          canvas,
+          qrCanvasEl,
           cleanText,
           {
-            width: size,
+            width: qrCanvasEl.width || 240,
             margin: 4,
             errorCorrectionLevel: "L",
-            color: {
-              dark: "#000000",
-              light: "#ffffff"
-            }
+            color: { dark: "#000000", light: "#ffffff" }
           },
-          (err) => {
-            if (err) {
-              renderQrFallbackImage(canvas, cleanText);
-            }
-          }
+          () => {}
         );
-      } else {
-        renderQrFallbackImage(canvas, cleanText);
       }
     }
 
@@ -2137,7 +2114,6 @@
     const copyInviteLinkBtn = document.getElementById("copyInviteLinkBtn");
     const toggleQrBtn = document.getElementById("toggleQrBtn");
     const inviteQrWrap = document.getElementById("inviteQrWrap");
-    const inviteQrCanvas = document.getElementById("inviteQrCanvas");
     const adminHistoryChips = document.getElementById("adminHistoryChips");
     const adminBoard75 = document.getElementById("adminBoard75");
     const adminPlayersCountLabel = document.getElementById("adminPlayersCountLabel");
@@ -2209,7 +2185,7 @@
       if (!roomCode) return;
       const inviteUrl = buildInviteUrl(roomCode);
       inviteLinkText.textContent = inviteUrl;
-      renderQrCanvas(inviteQrCanvas, inviteUrl);
+      renderQrFromLinkText(inviteLinkText.textContent);
     }
 
     function applyRoomFromQueryIfPresent() {
@@ -2554,7 +2530,7 @@
     toggleQrBtn.addEventListener("click", () => {
       inviteQrWrap.classList.toggle("hidden");
       if (!inviteQrWrap.classList.contains("hidden") && currentRoom) {
-        renderQrCanvas(inviteQrCanvas, buildInviteUrl(currentRoom));
+        renderQrFromLinkText(inviteLinkText.textContent || buildInviteUrl(currentRoom));
       }
     });
 
