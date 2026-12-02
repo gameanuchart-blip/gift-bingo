@@ -1,4 +1,4 @@
-html_code = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -1903,20 +1903,29 @@ html_code = """<!DOCTYPE html>
       try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
     }
 
+    function exitKickedPlayerToLobby() {
+      if (currentRole !== "player" || !currentRoom || !playerId) return false;
+      clearPlayerSession();
+      detachRoomRealtimeListener();
+      stopAllSoundsNow();
+      currentRole = null;
+      currentRoom = "";
+      playerId = "";
+      playersMap = {};
+      lastAppliedSignature = "";
+      prevRenderedLatest = null;
+      refreshResumeSessionPanel();
+      scheduleRender();
+      setTimeout(() => {
+        alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
+      }, 60);
+      return true;
+    }
+
     function forceKickCurrentPlayerIfNeeded() {
       if (currentRole !== "player" || !currentRoom || !playerId) return false;
       if (kickedMap && kickedMap[playerId]) {
-        clearPlayerSession();
-        detachRoomRealtimeListener();
-        currentRole = null;
-        currentRoom = "";
-        playerId = "";
-        lastAppliedSignature = "";
-        prevRenderedLatest = null;
-        refreshResumeSessionPanel();
-        alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
-        scheduleRender();
-        return true;
+        return exitKickedPlayerToLobby();
       }
       return false;
     }
@@ -2037,14 +2046,44 @@ html_code = """<!DOCTYPE html>
       scheduleRender();
     }
 
+    let playerHasSyncedOnServer = false;
+    let activeKickRef = null;
+    let activeSelfPlayerRef = null;
+
     function attachRoomRealtimeListener(code) {
       detachRoomRealtimeListener();
       if (!code) return;
       const cleanCode = String(code).trim().toUpperCase();
+      playerHasSyncedOnServer = false;
+
+      if (currentRole === "player" && playerId) {
+        activeKickRef = ref(db, "rooms/" + cleanCode + "/kicked/" + playerId);
+        onValue(activeKickRef, (kickSnap) => {
+          if (kickSnap.exists() && kickSnap.val()) {
+            kickedMap = { ...kickedMap, [playerId]: kickSnap.val() };
+            saveKickedToStorage(cleanCode, kickedMap);
+            exitKickedPlayerToLobby();
+          }
+        });
+
+        activeSelfPlayerRef = ref(db, "rooms/" + cleanCode + "/players/" + playerId);
+        onValue(activeSelfPlayerRef, (selfSnap) => {
+          if (selfSnap.exists()) {
+            playerHasSyncedOnServer = true;
+          } else if (playerHasSyncedOnServer) {
+            exitKickedPlayerToLobby();
+          }
+        });
+      }
+
       activeDbRef = ref(db, "rooms/" + cleanCode);
       onValue(activeDbRef, (snapshot) => {
         if (!snapshot.exists()) {
           playersMap = {};
+          if (currentRole === "player" && playerHasSyncedOnServer) {
+            exitKickedPlayerToLobby();
+            return;
+          }
           scheduleRender();
           return;
         }
@@ -2066,6 +2105,15 @@ html_code = """<!DOCTYPE html>
 
         if (forceKickCurrentPlayerIfNeeded()) return;
 
+        if (currentRole === "player" && playerId) {
+          if (nextPlayers[playerId]) {
+            playerHasSyncedOnServer = true;
+          } else if (playerHasSyncedOnServer) {
+            exitKickedPlayerToLobby();
+            return;
+          }
+        }
+
         const stateChanged = applyIncomingRoomState({
           room: cleanCode,
           locked: Boolean(val.locked),
@@ -2081,10 +2129,19 @@ html_code = """<!DOCTYPE html>
     }
 
     function detachRoomRealtimeListener() {
+      if (activeKickRef) {
+        off(activeKickRef);
+        activeKickRef = null;
+      }
+      if (activeSelfPlayerRef) {
+        off(activeSelfPlayerRef);
+        activeSelfPlayerRef = null;
+      }
       if (activeDbRef) {
         off(activeDbRef);
         activeDbRef = null;
       }
+      playerHasSyncedOnServer = false;
     }
 
     function saveAndBroadcastRoomState(nextState) {
@@ -2235,13 +2292,41 @@ html_code = """<!DOCTYPE html>
           const next = { ...playersMap };
           delete next[data.playerId];
           playersMap = next;
+          if (currentRole === "player" && msgRoom === currentRoom && data.playerId === playerId) {
+            exitKickedPlayerToLobby();
+            return;
+          }
           scheduleRender();
         } else if (data.type === "PLAYER_PRESENCE_CLEAR") {
           playersMap = {};
+          if (currentRole === "player" && msgRoom === currentRoom) {
+            exitKickedPlayerToLobby();
+            return;
+          }
           scheduleRender();
         }
       };
     }
+
+    window.addEventListener("storage", (event) => {
+      if (!event.key || !currentRoom) return;
+      const cleanCode = String(currentRoom).trim().toUpperCase();
+      if (event.key === kickedStorageKey(cleanCode)) {
+        kickedMap = loadKickedFromStorage(cleanCode);
+        if (forceKickCurrentPlayerIfNeeded()) return;
+      } else if (event.key === playersStorageKey(cleanCode)) {
+        const latestPlayers = loadPlayersFromStorage(cleanCode);
+        playersMap = latestPlayers;
+        if (currentRole === "player" && playerId && !latestPlayers[playerId]) {
+          exitKickedPlayerToLobby();
+          return;
+        }
+        scheduleRender();
+      } else if (event.key === roomStorageKey(cleanCode)) {
+        const latestState = loadRoomStateFromStorage(cleanCode);
+        if (latestState) applyIncomingRoomState(latestState);
+      }
+    });
 
     window.addEventListener("beforeunload", () => {
       savePlayerSession();
@@ -2524,7 +2609,7 @@ html_code = """<!DOCTYPE html>
       saveAndBroadcastRoomState(initial);
     });
 
-    resumeSessionBtn.addEventListener("click", () => {
+    resumeSessionBtn.addEventListener("click", async () => {
       const session = loadPlayerSession(null);
       if (!session || !session.room) return;
       const localKicked = loadKickedFromStorage(session.room);
@@ -2534,6 +2619,16 @@ html_code = """<!DOCTYPE html>
         alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
         return;
       }
+      try {
+        const kickSnap = await get(ref(db, "rooms/" + session.room + "/kicked/" + session.playerId));
+        if (kickSnap.exists() && kickSnap.val()) {
+          saveKickedToStorage(session.room, { ...localKicked, [session.playerId]: kickSnap.val() });
+          clearPlayerSession();
+          refreshResumeSessionPanel();
+          alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
+          return;
+        }
+      } catch (err) {}
       enterPlayerWithSession(session.room, session, playerNameInput.value || session.playerName, null);
     });
 
