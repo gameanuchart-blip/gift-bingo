@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #071936;
@@ -315,11 +316,10 @@
     }
 
     #inviteQrCanvas {
-      width: 240px;
-      height: 240px;
+      width: 260px;
+      height: 260px;
       border-radius: 12px;
       background: #ffffff;
-      border: 4px solid #ffffff;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
       image-rendering: pixelated;
     }
@@ -630,7 +630,6 @@
     .mini-dot.free { background: rgba(245, 158, 11, 0.78); }
     .mini-dot.marked { background: #10b981; }
 
-    /* Confirmation Modal for Admin Player Removal */
     .confirm-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1053,7 +1052,7 @@
             </button>
           </div>
           <div class="qr-panel" id="inviteQrWrap">
-            <canvas id="inviteQrCanvas" width="280" height="280" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
+            <canvas id="inviteQrCanvas" width="260" height="260" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
             <span class="muted" style="font-size: 0.76rem; text-align: center;">
               สแกน QR แล้วตั้งชื่อเข้าห้องได้ทันที
             </span>
@@ -1255,387 +1254,32 @@
     let spinStepIndex = 0;
     let voiceScheduledTimers = [];
 
-    // Standalone QR Code encoder (Version 1-12 Byte mode, Error Correction Level M/L)
-    const QR_GF_EXP = new Uint8Array(512);
-    const QR_GF_LOG = new Uint8Array(256);
-    (() => {
-      let x = 1;
-      for (let i = 0; i < 255; i++) {
-        QR_GF_EXP[i] = x;
-        QR_GF_LOG[x] = i;
-        x <<= 1;
-        if (x & 0x100) x ^= 0x11d;
-      }
-      for (let i = 255; i < 512; i++) {
-        QR_GF_EXP[i] = QR_GF_EXP[i - 255];
-      }
-    })();
-
-    const QR_RS_TABLE_M = {
-      1:  { g1: [1, 26, 16], g2: [0, 0, 0], ec: 10 },
-      2:  { g1: [1, 44, 28], g2: [0, 0, 0], ec: 16 },
-      3:  { g1: [1, 70, 44], g2: [0, 0, 0], ec: 26 },
-      4:  { g1: [2, 50, 32], g2: [0, 0, 0], ec: 18 },
-      5:  { g1: [2, 67, 43], g2: [0, 0, 0], ec: 24 },
-      6:  { g1: [4, 43, 27], g2: [0, 0, 0], ec: 16 },
-      7:  { g1: [1, 49, 31], g2: [4, 50, 32], ec: 18 },
-      8:  { g1: [2, 60, 38], g2: [2, 61, 39], ec: 22 },
-      9:  { g1: [3, 58, 36], g2: [2, 59, 37], ec: 22 },
-      10: { g1: [4, 69, 43], g2: [1, 70, 44], ec: 26 },
-      11: { g1: [1, 80, 50], g2: [4, 81, 51], ec: 30 },
-      12: { g1: [6, 58, 36], g2: [2, 59, 37], ec: 22 }
-    };
-
-    const QR_RS_TABLE_L = {
-      1:  { g1: [1, 26, 19], g2: [0, 0, 0], ec: 7 },
-      2:  { g1: [1, 44, 34], g2: [0, 0, 0], ec: 10 },
-      3:  { g1: [1, 70, 55], g2: [0, 0, 0], ec: 15 },
-      4:  { g1: [1, 100, 80], g2: [0, 0, 0], ec: 20 },
-      5:  { g1: [1, 134, 108], g2: [0, 0, 0], ec: 26 },
-      6:  { g1: [2, 86, 68], g2: [0, 0, 0], ec: 18 },
-      7:  { g1: [2, 98, 78], g2: [0, 0, 0], ec: 20 },
-      8:  { g1: [2, 121, 97], g2: [0, 0, 0], ec: 24 },
-      9:  { g1: [2, 146, 116], g2: [0, 0, 0], ec: 30 },
-      10: { g1: [2, 86, 68], g2: [2, 87, 69], ec: 18 },
-      11: { g1: [4, 101, 81], g2: [0, 0, 0], ec: 20 },
-      12: { g1: [2, 116, 92], g2: [2, 117, 93], ec: 24 }
-    };
-
-    const QR_ALIGN_CENTERS = {
-      2: [6, 18],
-      3: [6, 22],
-      4: [6, 26],
-      5: [6, 30],
-      6: [6, 34],
-      7: [6, 22, 38],
-      8: [6, 24, 42],
-      9: [6, 26, 46],
-      10: [6, 28, 46],
-      11: [6, 30, 48],
-      12: [6, 32, 52]
-    };
-
-    function qrPolyMul(p, q) {
-      const res = new Uint8Array(p.length + q.length - 1);
-      for (let i = 0; i < p.length; i++) {
-        if (!p[i]) continue;
-        for (let j = 0; j < q.length; j++) {
-          res[i + j] ^= QR_GF_EXP[(QR_GF_LOG[p[i]] + QR_GF_LOG[q[j]]) % 255];
-        }
-      }
-      return res;
-    }
-
-    function qrRsGenPoly(ecLen) {
-      let poly = new Uint8Array([1]);
-      for (let i = 0; i < ecLen; i++) {
-        poly = qrPolyMul(poly, new Uint8Array([1, QR_GF_EXP[i]]));
-      }
-      return poly;
-    }
-
-    function qrRsEncode(data, ecLen) {
-      const gen = qrRsGenPoly(ecLen);
-      const buf = new Uint8Array(data.length + ecLen);
-      buf.set(data);
-      for (let i = 0; i < data.length; i++) {
-        const factor = buf[i];
-        if (factor !== 0) {
-          for (let j = 0; j < gen.length; j++) {
-            buf[i + j] ^= QR_GF_EXP[(QR_GF_LOG[factor] + QR_GF_LOG[gen[j]]) % 255];
-          }
-        }
-      }
-      return buf.slice(data.length);
-    }
-
-    function qrFormatBits(ecLevelCode, maskPattern) {
-      const data = ((ecLevelCode & 3) << 3) | (maskPattern & 7);
-      let rem = data << 10;
-      const poly = 0x537;
-      for (let bit = 14; bit >= 10; bit--) {
-        if ((rem >>> bit) & 1) {
-          rem ^= poly << (bit - 10);
-        }
-      }
-      return (((data << 10) | rem) ^ 0x5412) & 0x7fff;
-    }
-
-    function pickQrMask(matrix, reserved) {
-      const size = matrix.length;
-      let bestMask = 0;
-      let bestScore = Infinity;
-
-      for (let mask = 0; mask < 8; mask++) {
-        const test = matrix.map((row, r) =>
-          row.map((val, c) => {
-            if (reserved[r][c]) return Boolean(val);
-            let cond = false;
-            if (mask === 0) cond = (r + c) % 2 === 0;
-            else if (mask === 1) cond = r % 2 === 0;
-            else if (mask === 2) cond = c % 3 === 0;
-            else if (mask === 3) cond = (r + c) % 3 === 0;
-            else if (mask === 4) cond = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
-            else if (mask === 5) cond = ((r * c) % 2) + ((r * c) % 3) === 0;
-            else if (mask === 6) cond = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
-            else if (mask === 7) cond = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
-            return cond ? !Boolean(val) : Boolean(val);
-          })
-        );
-
-        let penalty = 0;
-        let darkCount = 0;
-        for (let r = 0; r < size; r++) {
-          let runColor = test[r][0];
-          let runLen = 1;
-          for (let c = 0; c < size; c++) {
-            if (test[r][c]) darkCount++;
-            if (c > 0) {
-              if (test[r][c] === runColor) {
-                runLen++;
-              } else {
-                if (runLen >= 5) penalty += 3 + (runLen - 5);
-                runColor = test[r][c];
-                runLen = 1;
-              }
-            }
-          }
-          if (runLen >= 5) penalty += 3 + (runLen - 5);
-        }
-
-        for (let c = 0; c < size; c++) {
-          let runColor = test[0][c];
-          let runLen = 1;
-          for (let r = 0; r < size; r++) {
-            if (r > 0) {
-              if (test[r][c] === runColor) {
-                runLen++;
-              } else {
-                if (runLen >= 5) penalty += 3 + (runLen - 5);
-                runColor = test[r][c];
-                runLen = 1;
-              }
-            }
-          }
-          if (runLen >= 5) penalty += 3 + (runLen - 5);
-        }
-
-        for (let r = 0; r < size - 1; r++) {
-          for (let c = 0; c < size - 1; c++) {
-            const v = test[r][c];
-            if (v === test[r][c + 1] && v === test[r + 1][c] && v === test[r + 1][c + 1]) {
-              penalty += 3;
-            }
-          }
-        }
-
-        const totalModules = size * size;
-        const pct = (darkCount * 100) / totalModules;
-        const k = Math.floor(Math.abs(pct - 50) / 5);
-        penalty += k * 10;
-
-        if (penalty < bestScore) {
-          bestScore = penalty;
-          bestMask = mask;
-        }
-      }
-
-      return bestMask;
-    }
-
-    function buildQrMatrix(text) {
-      const bytes = new TextEncoder().encode(text);
-      let chosen = null;
-
-      for (const table of [QR_RS_TABLE_M, QR_RS_TABLE_L]) {
-        const ecCode = table === QR_RS_TABLE_M ? 0b00 : 0b01;
-        for (let v = 1; v <= 12; v++) {
-          const spec = table[v];
-          const totalDataBytes = spec.g1[0] * spec.g1[2] + (spec.g2[0] ? spec.g2[0] * spec.g2[2] : 0);
-          const countBits = v <= 9 ? 8 : 16;
-          const maxPayloadBytes = Math.floor((totalDataBytes * 8 - 4 - countBits) / 8);
-          if (bytes.length <= maxPayloadBytes) {
-            chosen = { version: v, spec, totalDataBytes, countBits, ecCode };
-            break;
-          }
-        }
-        if (chosen) break;
-      }
-
-      if (!chosen) throw new Error("QR payload too long");
-
-      const { version, spec, totalDataBytes, countBits, ecCode } = chosen;
-      const totalDataBits = totalDataBytes * 8;
-
-      const bits = [];
-      const pushBits = (val, len) => {
-        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+    function renderQrFallbackImage(canvas, cleanText) {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const size = canvas.width;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
       };
-
-      pushBits(0b0100, 4);
-      pushBits(bytes.length, countBits);
-      for (const b of bytes) pushBits(b, 8);
-      const termLen = Math.min(4, totalDataBits - bits.length);
-      if (termLen > 0) pushBits(0, termLen);
-      while (bits.length % 8 !== 0) bits.push(0);
-
-      const dataBytes = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        let byte = 0;
-        for (let j = 0; j < 8; j++) byte = (byte << 1) | (bits[i + j] || 0);
-        dataBytes.push(byte);
-      }
-      let padToggle = 0;
-      while (dataBytes.length < totalDataBytes) {
-        dataBytes.push(padToggle === 0 ? 0xec : 0x11);
-        padToggle ^= 1;
-      }
-
-      const blocks = [];
-      let offset = 0;
-      const groups = [
-        spec.g1,
-        ...(spec.g2[0] ? [spec.g2] : [])
-      ];
-      for (const [blockCount, , dLen] of groups) {
-        for (let g = 0; g < blockCount; g++) {
-          const chunk = dataBytes.slice(offset, offset + dLen);
-          offset += dLen;
-          blocks.push({ data: chunk, ec: Array.from(qrRsEncode(chunk, spec.ec)) });
-        }
-      }
-
-      const finalStream = [];
-      const maxDataLen = Math.max(...blocks.map((b) => b.data.length));
-      for (let i = 0; i < maxDataLen; i++) {
-        for (const blk of blocks) {
-          if (i < blk.data.length) finalStream.push(blk.data[i]);
-        }
-      }
-      const maxEcLen = Math.max(...blocks.map((b) => b.ec.length));
-      for (let i = 0; i < maxEcLen; i++) {
-        for (const blk of blocks) {
-          if (i < blk.ec.length) finalStream.push(blk.ec[i]);
-        }
-      }
-
-      const size = version * 4 + 17;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
-      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-      const placeFinder = (r0, c0) => {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const onBorder = r === -1 || r === 7 || c === -1 || c === 7;
-            const inOuter = r === 0 || r === 6 || c === 0 || c === 6;
-            const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = !onBorder && (inOuter || inInner);
-            reserved[rr][cc] = true;
-          }
-        }
+      img.onerror = () => {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("โหลด QR Code ไม่สำเร็จ", size / 2, size / 2);
       };
-
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
-
-      const alignCoords = QR_ALIGN_CENTERS[version] || [];
-      for (const ar of alignCoords) {
-        for (const ac of alignCoords) {
-          if (reserved[ar][ac]) continue;
-          for (let r = -2; r <= 2; r++) {
-            for (let c = -2; c <= 2; c++) {
-              const dist = Math.max(Math.abs(r), Math.abs(c));
-              matrix[ar + r][ac + c] = dist === 0 || dist === 2;
-              reserved[ar + r][ac + c] = true;
-            }
-          }
-        }
-      }
-
-      for (let i = 8; i < size - 8; i++) {
-        const bit = i % 2 === 0;
-        if (!reserved[6][i]) { matrix[6][i] = bit; reserved[6][i] = true; }
-        if (!reserved[i][6]) { matrix[i][6] = bit; reserved[i][6] = true; }
-      }
-
-      matrix[size - 8][8] = true;
-      reserved[size - 8][8] = true;
-
-      for (let i = 0; i < 9; i++) {
-        if (i !== 6) {
-          reserved[8][i] = true;
-          reserved[i][8] = true;
-        }
-      }
-      for (let i = 0; i < 8; i++) {
-        reserved[8][size - 1 - i] = true;
-        reserved[size - 1 - i][8] = true;
-      }
-
-      const codeBits = [];
-      for (const byte of finalStream) {
-        for (let b = 7; b >= 0; b--) codeBits.push((byte >>> b) & 1);
-      }
-
-      let bitIdx = 0;
-      let up = true;
-      for (let col = size - 1; col >= 1; col -= 2) {
-        if (col === 6) col = 5;
-        for (let step = 0; step < size; step++) {
-          const row = up ? size - 1 - step : step;
-          for (const c of [col, col - 1]) {
-            if (!reserved[row][c]) {
-              matrix[row][c] = Boolean(bitIdx < codeBits.length ? codeBits[bitIdx++] : 0);
-            }
-          }
-        }
-        up = !up;
-      }
-
-      const bestMask = pickQrMask(matrix, reserved);
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (reserved[r][c]) continue;
-          let cond = false;
-          if (bestMask === 0) cond = (r + c) % 2 === 0;
-          else if (bestMask === 1) cond = r % 2 === 0;
-          else if (bestMask === 2) cond = c % 3 === 0;
-          else if (bestMask === 3) cond = (r + c) % 3 === 0;
-          else if (bestMask === 4) cond = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
-          else if (bestMask === 5) cond = ((r * c) % 2) + ((r * c) % 3) === 0;
-          else if (bestMask === 6) cond = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
-          else if (bestMask === 7) cond = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
-          if (cond) matrix[r][c] = !matrix[r][c];
-        }
-      }
-
-      // ISO/IEC 18004 Format bits: index 0 = MSB (bit 14), index 14 = LSB (bit 0)
-      const fmtValue = qrFormatBits(ecCode, bestMask);
-      const fmtBits = [];
-      for (let i = 14; i >= 0; i--) fmtBits.push((fmtValue >>> i) & 1);
-
-      const topLeftCoords = [
-        [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
-        [7, 8], [8, 8], [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
-      ];
-      for (let i = 0; i < 15; i++) {
-        const [r, c] = topLeftCoords[i];
-        matrix[r][c] = Boolean(fmtBits[i]);
-      }
-
-      // Second copy: bits 0..7 along row 8 from right edge inward; bits 8..14 along col 8 from bottom up
-      for (let i = 0; i < 8; i++) {
-        matrix[8][size - 1 - i] = Boolean(fmtBits[i]);
-      }
-      for (let i = 8; i < 15; i++) {
-        matrix[size - 15 + i][8] = Boolean(fmtBits[i]);
-      }
-
-      return matrix;
+      img.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=" +
+        size +
+        "x" +
+        size +
+        "&ecc=L&margin=12&data=" +
+        encodeURIComponent(cleanText);
     }
 
     function renderQrCanvas(canvas, text) {
@@ -1649,28 +1293,27 @@
       const cleanText = String(text || "").trim();
       if (!cleanText) return;
 
-      try {
-        const matrix = buildQrMatrix(cleanText);
-        const count = matrix.length;
-        const quietZone = Math.max(16, Math.round(size * 0.08));
-        const drawArea = size - quietZone * 2;
-        const cellSize = Math.max(2, Math.floor(drawArea / count));
-        const actualPx = cellSize * count;
-        const offset = Math.floor((size - actualPx) / 2);
-
-        ctx.fillStyle = "#000000";
-        for (let r = 0; r < count; r++) {
-          for (let c = 0; c < count; c++) {
-            if (matrix[r][c]) {
-              ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        window.QRCode.toCanvas(
+          canvas,
+          cleanText,
+          {
+            width: size,
+            margin: 4,
+            errorCorrectionLevel: "L",
+            color: {
+              dark: "#000000",
+              light: "#ffffff"
+            }
+          },
+          (err) => {
+            if (err) {
+              renderQrFallbackImage(canvas, cleanText);
             }
           }
-        }
-      } catch (err) {
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "13px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("สร้าง QR Code ไม่สำเร็จ", size / 2, size / 2);
+        );
+      } else {
+        renderQrFallbackImage(canvas, cleanText);
       }
     }
 
