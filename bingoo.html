@@ -6,130 +6,91 @@
   <title>เกมบิงโกของขวัญปีใหม่ - GIFT BINGO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg-top: #071936;
-      --bg-mid: #0c274e;
-      --bg-bottom: #06142b;
-      --card: rgba(12, 34, 68, 0.88);
-      --card-border: rgba(147, 197, 253, 0.22);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --gold: #fde047;
-      --gold-soft: rgba(253, 224, 71, 0.45);
-      --accent-blue: #2563eb;
-      --accent-indigo: #4f46e5;
-      --accent-emerald: #059669;
-      --accent-red: #dc2626;
+      --bg: #071936;
+      --bg-2: #0d2752;
+      --card: rgba(13, 39, 82, 0.9);
+      --card-border: rgba(147, 197, 253, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
     }
 
     * {
       box-sizing: border-box;
+      font-family: "IBM Plex Sans Thai", "Noto Sans Thai", sans-serif;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100%;
-      font-family: "IBM Plex Sans Thai", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-weight: 400;
-      font-size: 15px;
-      line-height: 1.55;
-      letter-spacing: -0.005em;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #173b78 0%, var(--bg) 56%, #041024 100%);
       color: var(--text);
-      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      letter-spacing: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      padding: 14px;
     }
 
     .app {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 16px 18px 40px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: rgba(9, 27, 54, 0.86);
+      background: var(--card);
       border: 1px solid var(--card-border);
-      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.3);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      min-width: 0;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand-logo-wrap {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      overflow: hidden;
       background: #ffffff;
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(253, 224, 71, 0.65);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
       flex-shrink: 0;
-      overflow: hidden;
     }
 
     .brand-logo {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      display: block;
+      object-fit: cover;
     }
 
     .brand-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      white-space: nowrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #ffffff;
     }
 
     .brand-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 600;
-      color: #f8fafc;
-      white-space: nowrap;
     }
 
     .topbar-actions {
@@ -140,82 +101,72 @@
     }
 
     .pill {
-      font-size: 0.78rem;
-      font-weight: 500;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(30, 58, 95, 0.78);
-      border: 1px solid rgba(147, 197, 253, 0.24);
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: rgba(15, 42, 84, 0.9);
+      border: 1px solid rgba(147, 197, 253, 0.25);
       color: #e2e8f0;
-      white-space: nowrap;
     }
 
     .pill.live {
-      background: rgba(16, 185, 129, 0.16);
+      background: rgba(16, 185, 129, 0.18);
       border-color: rgba(52, 211, 153, 0.45);
       color: #a7f3d0;
     }
 
     .pill.locked {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.55);
       color: #fde68a;
     }
 
-    .btn-primary,
-    .btn-indigo,
-    .btn-emerald,
-    .btn-ghost,
-    .btn-gacha,
-    .btn-sound-on,
-    .btn-sound-off,
-    .btn-music-on,
-    .btn-music-off,
-    .btn-danger-sm {
+    button {
+      cursor: pointer;
+      border: none;
       border-radius: 10px;
-      font-size: 0.84rem;
+      padding: 9px 14px;
+      font-size: 0.86rem;
       font-weight: 500;
-      padding: 8px 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #ffffff;
-      border: 1px solid rgba(147, 197, 253, 0.35);
     }
 
     .btn-indigo {
-      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
       color: #ffffff;
-      border: 1px solid rgba(165, 180, 252, 0.35);
     }
 
     .btn-emerald {
       background: linear-gradient(135deg, #059669, #047857);
       color: #ffffff;
-      border: 1px solid rgba(110, 231, 183, 0.35);
     }
 
     .btn-ghost {
-      background: rgba(15, 42, 84, 0.75);
+      background: rgba(15, 42, 84, 0.85);
       color: #e2e8f0;
-      border: 1px solid rgba(147, 197, 253, 0.25);
-    }
-
-    .btn-ghost:hover:not(:disabled) {
-      background: rgba(30, 58, 95, 0.92);
+      border: 1px solid rgba(147, 197, 253, 0.28);
     }
 
     .btn-gacha {
-      background: linear-gradient(135deg, #d97706, #dc2626);
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #ffffff;
-      border: 1px solid rgba(254, 240, 138, 0.72);
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.24);
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28);
       font-weight: 600;
     }
 
@@ -1190,11 +1141,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v23_";
+    const STORAGE_PREFIX = "gift_bingo_room_v24_";
     const SESSION_KEY = "gift_bingo_active_session_v1";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v23";
+    const CHANNEL_NAME = "gift_bingo_channel_v24";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const LINE_PATTERNS = [
@@ -1257,164 +1208,6 @@
     let spinStepIndex = 0;
     let voiceScheduledTimers = [];
 
-    const GF256_EXP = new Uint8Array(512);
-    const GF256_LOG = new Uint8Array(256);
-    (() => {
-      let x = 1;
-      for (let i = 0; i < 255; i++) {
-        GF256_EXP[i] = x;
-        GF256_LOG[x] = i;
-        x <<= 1;
-        if (x & 0x100) x ^= 0x11d;
-      }
-      for (let i = 255; i < 512; i++) GF256_EXP[i] = GF256_EXP[i - 255];
-    })();
-
-    function gfMul(a, b) {
-      if (a === 0 || b === 0) return 0;
-      return GF256_EXP[(GF256_LOG[a] + GF256_LOG[b]) % 255];
-    }
-
-    function rsGeneratorPoly(ecLen) {
-      let poly = [1];
-      for (let i = 0; i < ecLen; i++) {
-        const next = new Array(poly.length + 1).fill(0);
-        const factor = GF256_EXP[i];
-        for (let j = 0; j < poly.length; j++) {
-          next[j] ^= poly[j];
-          next[j + 1] ^= gfMul(poly[j], factor);
-        }
-        poly = next;
-      }
-      return poly.slice(1);
-    }
-
-    function rsComputeEc(dataBytes, ecLen) {
-      const gen = rsGeneratorPoly(ecLen);
-      const ecc = new Array(ecLen).fill(0);
-      for (let i = 0; i < dataBytes.length; i++) {
-        const factor = dataBytes[i] ^ ecc[0];
-        for (let j = 0; j < ecLen - 1; j++) {
-          ecc[j] = ecc[j + 1] ^ gfMul(gen[j], factor);
-        }
-        ecc[ecLen - 1] = gfMul(gen[ecLen - 1], factor);
-      }
-      return ecc;
-    }
-
-    function buildQrMatrixV3(text) {
-      const rawBytes = Array.from(new TextEncoder().encode(String(text || "")).slice(0, 52));
-      const bits = [];
-      const pushBits = (val, len) => {
-        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-      };
-      pushBits(0b0100, 4);
-      pushBits(rawBytes.length, 8);
-      rawBytes.forEach((b) => pushBits(b, 8));
-      pushBits(0, Math.min(4, 55 * 8 - bits.length));
-      while (bits.length % 8 !== 0) bits.push(0);
-
-      const padBytes = [0xec, 0x11];
-      let padIdx = 0;
-      while (bits.length < 55 * 8) {
-        pushBits(padBytes[padIdx % 2], 8);
-        padIdx++;
-      }
-
-      const dataCodewords = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        let byteVal = 0;
-        for (let b = 0; b < 8; b++) byteVal = (byteVal << 1) | bits[i + b];
-        dataCodewords.push(byteVal);
-      }
-
-      const ecCodewords = rsComputeEc(dataCodewords, 15);
-      const allCodewords = dataCodewords.concat(ecCodewords);
-      const allBits = [];
-      allCodewords.forEach((cw) => {
-        for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
-      });
-
-      const size = 29;
-      const grid = Array.from({ length: size }, () => Array(size).fill(null));
-      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-      const placeFinder = (r0, c0) => {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
-            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            grid[rr][cc] = inBox && (isBorder || isCenter);
-            reserved[rr][cc] = true;
-          }
-        }
-      };
-
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
-
-      for (let i = 8; i < size - 8; i++) {
-        const bit = i % 2 === 0;
-        if (!reserved[6][i]) { grid[6][i] = bit; reserved[6][i] = true; }
-        if (!reserved[i][6]) { grid[i][6] = bit; reserved[i][6] = true; }
-      }
-
-      grid[21][8] = true;
-      reserved[21][8] = true;
-
-      for (let i = 0; i < 9; i++) {
-        if (i < size) { reserved[8][i] = true; reserved[i][8] = true; }
-      }
-      for (let i = 0; i < 8; i++) {
-        reserved[8][size - 1 - i] = true;
-        reserved[size - 1 - i][8] = true;
-      }
-
-      let bitPtr = 0;
-      let dirUp = true;
-      for (let col = size - 1; col >= 1; col -= 2) {
-        if (col === 6) col = 5;
-        for (let step = 0; step < size; step++) {
-          const row = dirUp ? size - 1 - step : step;
-          for (let offset = 0; offset < 2; offset++) {
-            const c = col - offset;
-            if (!reserved[row][c]) {
-              const rawBit = bitPtr < allBits.length ? allBits[bitPtr++] : 0;
-              const masked = (row + c) % 2 === 0 ? (rawBit ^ 1) : rawBit;
-              grid[row][c] = masked === 1;
-            }
-          }
-        }
-        dirUp = !dirUp;
-      }
-
-      const fmtVal = 0x77c0;
-      const fmtBits = [];
-      for (let i = 14; i >= 0; i--) fmtBits.push(((fmtVal >> i) & 1) === 1);
-
-      const horCoords = [
-        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
-        [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
-      ];
-      const verCoords = [
-        [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8], [size - 5, 8], [size - 6, 8], [size - 7, 8],
-        [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
-      ];
-      for (let i = 0; i < 15; i++) {
-        const [hr, hc] = horCoords[i];
-        grid[hr][hc] = fmtBits[i];
-        const [vr, vc] = verCoords[i];
-        grid[vr][vc] = fmtBits[i];
-      }
-
-      return grid;
-    }
-
     function renderQrCanvas(canvas, text) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -1424,160 +1217,106 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
 
-      const matrix = buildQrMatrixV3(text);
-      const count = matrix.length;
-      const quiet = 2;
-      const cellSize = Math.floor(Math.min(w, h) / (count + quiet * 2));
-      const totalPx = cellSize * count;
-      const startX = Math.floor((w - totalPx) / 2);
-      const startY = Math.floor((h - totalPx) / 2);
+      const cleanText = String(text || "").trim();
+      if (!cleanText) return;
 
-      ctx.fillStyle = "#0f172a";
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(startX + c * cellSize, startY + r * cellSize, cellSize, cellSize);
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        window.QRCode.toCanvas(canvas, cleanText, {
+          width: Math.min(w, h) - 12,
+          margin: 2,
+          color: {
+            dark: "#0f172a",
+            light: "#ffffff"
           }
-        }
+        }, (err) => {
+          if (err) {
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "12px sans-serif";
+            ctx.fillText("สร้าง QR ไม่สำเร็จ", 16, h / 2);
+          }
+        });
       }
     }
-
-    function numberToThaiSyllables(n) {
-      const num = Number(n);
-      if (!Number.isInteger(num) || num < 1 || num > 99) return ["เลข", String(n)];
-      const digitSyls = {
-        1: ["หนึ่ง"], 2: ["สอง"], 3: ["สาม"], 4: ["สี่"], 5: ["ห้า"],
-        6: ["หก"], 7: ["เจ็ด"], 8: ["แปด"], 9: ["เก้า"]
-      };
-      const out = ["เลข"];
-      if (num < 10) return out.concat(digitSyls[num]);
-      if (num < 20) {
-        out.push("สิบ");
-        const ones = num % 10;
-        if (ones === 1) out.push("เอ็ด");
-        else if (ones > 1) out.push(...digitSyls[ones]);
-        return out;
-      }
-      const tens = Math.floor(num / 10);
-      const ones = num % 10;
-      if (tens === 2) out.push("ยี่", "สิบ");
-      else out.push(...digitSyls[tens], "สิบ");
-      if (ones === 1) out.push("เอ็ด");
-      else if (ones > 1) out.push(...digitSyls[ones]);
-      return out;
-    }
-
-    const SYLLABLE_PROFILES = {
-      "เลข":  { f0Start: 152, f0End: 146, f1: 420, f2: 2150, dur: 0.17, nasal: false },
-      "หนึ่ง":{ f0Start: 122, f0End: 112, f1: 310, f2: 880,  dur: 0.21, nasal: true  },
-      "สอง":  { f0Start: 150, f0End: 175, f1: 330, f2: 840,  dur: 0.22, nasal: false },
-      "สาม":  { f0Start: 152, f0End: 178, f1: 720, f2: 1240, dur: 0.23, nasal: true  },
-      "สี่":  { f0Start: 125, f0End: 108, f1: 290, f2: 2220, dur: 0.20, nasal: false },
-      "ห้า":  { f0Start: 162, f0End: 120, f1: 760, f2: 1220, dur: 0.22, nasal: false },
-      "หก":  { f0Start: 124, f0End: 110, f1: 440, f2: 960,  dur: 0.17, nasal: false },
-      "เจ็ด": { f0Start: 122, f0End: 106, f1: 580, f2: 1850, dur: 0.18, nasal: false },
-      "แปด":  { f0Start: 124, f0End: 108, f1: 740, f2: 1260, dur: 0.18, nasal: false },
-      "เก้า": { f0Start: 168, f0End: 118, f1: 680, f2: 1050, dur: 0.22, nasal: false },
-      "สิบ":  { f0Start: 122, f0End: 108, f1: 360, f2: 1450, dur: 0.18, nasal: false },
-      "ยี่":  { f0Start: 126, f0End: 106, f1: 295, f2: 2240, dur: 0.17, nasal: false },
-      "เอ็ด": { f0Start: 124, f0End: 108, f1: 560, f2: 1880, dur: 0.19, nasal: false },
-      "ยิน":  { f0Start: 148, f0End: 172, f1: 360, f2: 1960, dur: 0.16, nasal: true  },
-      "ดี":  { f0Start: 146, f0End: 144, f1: 290, f2: 2250, dur: 0.16, nasal: false },
-      "ด้วย": { f0Start: 165, f0End: 118, f1: 540, f2: 1580, dur: 0.19, nasal: false },
-      "บิง":  { f0Start: 148, f0End: 146, f1: 350, f2: 2020, dur: 0.17, nasal: true  },
-      "โก":  { f0Start: 146, f0End: 144, f1: 380, f2: 860,  dur: 0.21, nasal: false },
-      "แล้": { f0Start: 166, f0End: 122, f1: 660, f2: 1680, dur: 0.17, nasal: false },
-      "ว":    { f0Start: 148, f0End: 142, f1: 340, f2: 820,  dur: 0.15, nasal: false },
-      "ครับ": { f0Start: 154, f0End: 142, f1: 690, f2: 1220, dur: 0.19, nasal: false }
-    };
 
     function clearScheduledVoiceTimers() {
       while (voiceScheduledTimers.length > 0) {
         clearTimeout(voiceScheduledTimers.pop());
       }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (err) {}
+      }
     }
 
-    function speakBuiltInSyllable(syl, startOffsetSec = 0) {
+    function pickThaiVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find((v) => /th(-|_|$)/i.test(v.lang) && /premium|natural|google|siri|kanya|narisa|niwat/i.test(v.name)) ||
+        voices.find((v) => /th(-|_|$)/i.test(v.lang)) ||
+        null
+      );
+    }
+
+    function playClearChimeFallback() {
       if (!soundEnabled || currentRole !== "admin") return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
-
-      const prof = SYLLABLE_PROFILES[syl] || { f0Start: 148, f0End: 138, f1: 500, f2: 1350, dur: 0.18, nasal: false };
-      const t0 = ctx.currentTime + startOffsetSec;
-      const dur = prof.dur;
-
-      const voiceOsc = ctx.createOscillator();
-      voiceOsc.type = "sawtooth";
-      voiceOsc.frequency.setValueAtTime(prof.f0Start, t0);
-      voiceOsc.frequency.linearRampToValueAtTime(prof.f0End, t0 + dur);
-
-      const formant1 = ctx.createBiquadFilter();
-      formant1.type = "bandpass";
-      formant1.frequency.setValueAtTime(prof.f1, t0);
-      formant1.Q.setValueAtTime(6.5, t0);
-
-      const formant2 = ctx.createBiquadFilter();
-      formant2.type = "bandpass";
-      formant2.frequency.setValueAtTime(prof.f2, t0);
-      formant2.Q.setValueAtTime(8.0, t0);
-
-      const f1Gain = ctx.createGain();
-      f1Gain.gain.setValueAtTime(1.0, t0);
-
-      const f2Gain = ctx.createGain();
-      f2Gain.gain.setValueAtTime(0.45, t0);
-
-      const env = ctx.createGain();
-      env.gain.setValueAtTime(0.0008, t0);
-      env.gain.linearRampToValueAtTime(0.42, t0 + 0.025);
-      env.gain.setValueAtTime(0.38, t0 + Math.max(0.03, dur - 0.045));
-      env.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
-
-      voiceOsc.connect(formant1);
-      voiceOsc.connect(formant2);
-      formant1.connect(f1Gain);
-      formant2.connect(f2Gain);
-      f1Gain.connect(env);
-      f2Gain.connect(env);
-      env.connect(ctx.destination);
-
-      voiceOsc.start(t0);
-      voiceOsc.stop(t0 + dur + 0.02);
-
-      const noiseLen = Math.max(0.04, Math.min(0.08, dur * 0.35));
-      const bufSize = Math.floor(ctx.sampleRate * noiseLen);
-      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-
-      const noiseSrc = ctx.createBufferSource();
-      noiseSrc.buffer = noiseBuf;
-
-      const hp = ctx.createBiquadFilter();
-      hp.type = "bandpass";
-      hp.frequency.setValueAtTime(syl === "สาม" || syl === "สิบ" ? 2600 : 1400, t0);
-      hp.Q.setValueAtTime(2.2, t0);
-
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.11, t0);
-      nGain.gain.exponentialRampToValueAtTime(0.001, t0 + noiseLen);
-
-      noiseSrc.connect(hp);
-      hp.connect(nGain);
-      nGain.connect(ctx.destination);
-      noiseSrc.start(t0);
-      noiseSrc.stop(t0 + noiseLen + 0.01);
+      const now = ctx.currentTime;
+      [659.25, 880].forEach((freq, i) => {
+        const t = now + i * 0.08;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0008, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
     }
 
-    function speakBuiltInPhrase(syllables) {
-      if (!soundEnabled || currentRole !== "admin") return;
+    function speakThaiAnnouncement(phraseText) {
+      if (!soundEnabled || currentRole !== "admin" || !phraseText) return;
       clearScheduledVoiceTimers();
-      let offset = 0;
-      syllables.forEach((syl) => {
-        const prof = SYLLABLE_PROFILES[syl] || { dur: 0.18 };
-        speakBuiltInSyllable(syl, offset);
-        offset += prof.dur + 0.035;
-      });
+
+      if (!("speechSynthesis" in window)) {
+        playClearChimeFallback();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(phraseText);
+        utter.lang = "th-TH";
+        utter.rate = 0.98;
+        utter.pitch = 1.04;
+        utter.volume = 1.0;
+
+        const thVoice = pickThaiVoice();
+        if (thVoice) utter.voice = thVoice;
+
+        let started = false;
+        utter.onstart = () => { started = true; };
+        utter.onerror = () => {
+          if (!started) playClearChimeFallback();
+        };
+
+        window.speechSynthesis.speak(utter);
+
+        const guardTimer = setTimeout(() => {
+          if (!started && (!window.speechSynthesis.speaking && !window.speechSynthesis.pending)) {
+            playClearChimeFallback();
+          }
+        }, 450);
+        voiceScheduledTimers.push(guardTimer);
+      } catch (err) {
+        playClearChimeFallback();
+      }
     }
 
     function ensureAudioContext() {
@@ -1700,10 +1439,9 @@
 
     function speakRightAfterDrop(num) {
       if (!soundEnabled || currentRole !== "admin") return;
-      const syls = numberToThaiSyllables(num);
       const t = setTimeout(() => {
-        speakBuiltInPhrase(syls);
-      }, 180);
+        speakThaiAnnouncement("หมายเลข " + num);
+      }, 220);
       voiceScheduledTimers.push(t);
     }
 
@@ -1728,8 +1466,8 @@
       });
 
       const t = setTimeout(() => {
-        speakBuiltInPhrase(["ยิน", "ดี", "ด้วย", "บิง", "โก", "แล้", "ว", "ครับ"]);
-      }, 340);
+        speakThaiAnnouncement("ยินดีด้วยครับ บิงโกแล้วครับ");
+      }, 360);
       voiceScheduledTimers.push(t);
     }
 
@@ -1828,6 +1566,13 @@
         musicBtn.className = isPlayingMusic ? "btn-music-on" : "btn-music-off";
         musicBtn.disabled = !soundEnabled;
       }
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
     }
 
     document.addEventListener("click", (e) => {
