@@ -59,22 +59,26 @@
     }
 
     .brand-logo-wrap {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      overflow: hidden;
+      height: 44px;
+      min-width: 44px;
+      padding: 4px 8px;
+      border-radius: 12px;
       background: #ffffff;
-      border: 1px solid rgba(253, 224, 71, 0.65);
+      border: 1px solid rgba(253, 224, 71, 0.75);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.25);
     }
 
     .brand-logo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-height: 36px;
+      max-width: 110px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .brand-badge {
@@ -302,19 +306,19 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px dashed rgba(147, 197, 253, 0.35);
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(147, 197, 253, 0.4);
     }
 
     #inviteQrCanvas {
-      width: 220px;
-      height: 220px;
+      width: 240px;
+      height: 240px;
       border-radius: 12px;
       background: #ffffff;
-      border: 3px solid #ffffff;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      border: 4px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
       image-rendering: pixelated;
     }
 
@@ -623,6 +627,60 @@
 
     .mini-dot.free { background: rgba(245, 158, 11, 0.78); }
     .mini-dot.marked { background: #10b981; }
+
+    /* Confirmation Modal for Admin Player Removal */
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .confirm-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #0d2752;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .confirm-modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .confirm-modal-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .confirm-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-danger-confirm {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.5);
+      font-weight: 600;
+    }
 
     .player-screen {
       display: flex;
@@ -993,7 +1051,7 @@
             </button>
           </div>
           <div class="qr-panel" id="inviteQrWrap">
-            <canvas id="inviteQrCanvas" width="240" height="240" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
+            <canvas id="inviteQrCanvas" width="280" height="280" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
             <span class="muted" style="font-size: 0.76rem; text-align: center;">
               สแกน QR แล้วตั้งชื่อเข้าห้องได้ทันที
             </span>
@@ -1101,6 +1159,17 @@
         </div>
       </div>
     </section>
+
+    <div id="confirmRemoveModal" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="confirm-modal-card">
+        <h3 class="confirm-modal-title" id="confirmModalTitle">ยืนยันการนำผู้เล่นออกจากห้อง</h3>
+        <p class="confirm-modal-desc" id="confirmModalDesc">คุณแน่ใจหรือไม่ว่าต้องการนำผู้เล่นออกจากห้อง?</p>
+        <div class="confirm-modal-actions">
+          <button type="button" class="btn-ghost" id="cancelRemoveBtn">ยกเลิก</button>
+          <button type="button" class="btn-danger-confirm" id="confirmRemoveBtn">ยืนยันลบออก</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -1173,6 +1242,7 @@
     let drumSpinTimeout = null;
     let drumSlowTimeout = null;
     let roomState = createDefaultRoomState("");
+    let pendingRemoveAction = null;
 
     let audioCtx = null;
     let bgmTimer = null;
@@ -1183,7 +1253,7 @@
     let spinStepIndex = 0;
     let voiceScheduledTimers = [];
 
-    // Standalone QR Code encoder (Version 1-10 Byte mode, Error Correction Level M)
+    // Standalone QR Code encoder (Version 1-12 Byte mode, Error Correction Level L/M)
     const QR_GF_EXP = new Uint8Array(512);
     const QR_GF_LOG = new Uint8Array(256);
     (() => {
@@ -1199,17 +1269,35 @@
       }
     })();
 
-    const QR_RS_BLOCKS = {
-      1: [1, 26, 16, 1, 10],
-      2: [1, 44, 28, 1, 16],
-      3: [1, 70, 44, 2, 13],
-      4: [2, 50, 32, 2, 9],
-      5: [2, 67, 43, 2, 11],
-      6: [4, 43, 27, 4, 15],
-      7: [4, 49, 31, 4, 13],
-      8: [2, 60, 38, 2, 14, 2, 61, 39],
-      9: [3, 58, 36, 3, 12, 2, 59, 37],
-      10: [4, 69, 43, 4, 13, 2, 70, 44]
+    // [blocksGroup1, totalCodewordsGroup1, dataCodewordsGroup1, blocksGroup2, totalCodewordsGroup2, dataCodewordsGroup2, ecPerBlock]
+    const QR_RS_TABLE_M = {
+      1:  { g1: [1, 26, 16], g2: [0, 0, 0], ec: 10 },
+      2:  { g1: [1, 44, 28], g2: [0, 0, 0], ec: 16 },
+      3:  { g1: [1, 70, 44], g2: [0, 0, 0], ec: 26 },
+      4:  { g1: [2, 50, 32], g2: [0, 0, 0], ec: 18 },
+      5:  { g1: [2, 67, 43], g2: [0, 0, 0], ec: 24 },
+      6:  { g1: [4, 43, 27], g2: [0, 0, 0], ec: 16 },
+      7:  { g1: [1, 49, 31], g2: [4, 50, 32], ec: 18 },
+      8:  { g1: [2, 60, 38], g2: [2, 61, 39], ec: 22 },
+      9:  { g1: [3, 58, 36], g2: [2, 59, 37], ec: 22 },
+      10: { g1: [4, 69, 43], g2: [1, 70, 44], ec: 26 },
+      11: { g1: [1, 80, 50], g2: [4, 81, 51], ec: 30 },
+      12: { g1: [6, 58, 36], g2: [2, 59, 37], ec: 22 }
+    };
+
+    const QR_RS_TABLE_L = {
+      1:  { g1: [1, 26, 19], g2: [0, 0, 0], ec: 7 },
+      2:  { g1: [1, 44, 34], g2: [0, 0, 0], ec: 10 },
+      3:  { g1: [1, 70, 55], g2: [0, 0, 0], ec: 15 },
+      4:  { g1: [1, 100, 80], g2: [0, 0, 0], ec: 20 },
+      5:  { g1: [1, 134, 108], g2: [0, 0, 0], ec: 26 },
+      6:  { g1: [2, 86, 68], g2: [0, 0, 0], ec: 18 },
+      7:  { g1: [2, 98, 78], g2: [0, 0, 0], ec: 20 },
+      8:  { g1: [2, 121, 97], g2: [0, 0, 0], ec: 24 },
+      9:  { g1: [2, 146, 116], g2: [0, 0, 0], ec: 30 },
+      10: { g1: [2, 86, 68], g2: [2, 87, 69], ec: 18 },
+      11: { g1: [4, 101, 81], g2: [0, 0, 0], ec: 20 },
+      12: { g1: [2, 116, 92], g2: [2, 117, 93], ec: 24 }
     };
 
     const QR_ALIGN_CENTERS = {
@@ -1221,7 +1309,9 @@
       7: [6, 22, 38],
       8: [6, 24, 42],
       9: [6, 26, 46],
-      10: [6, 28, 46]
+      10: [6, 28, 46],
+      11: [6, 30, 48],
+      12: [6, 32, 52]
     };
 
     function qrPolyMul(p, q) {
@@ -1258,25 +1348,121 @@
       return buf.slice(data.length);
     }
 
-    function buildQrMatrix(text) {
-      const bytes = new TextEncoder().encode(text);
-      let version = 0;
-      for (let v = 1; v <= 10; v++) {
-        const spec = QR_RS_BLOCKS[v];
-        const totalDataBytes = spec[0] * spec[2] + (spec[5] ? spec[5] * spec[7] : 0);
-        const countBits = v <= 9 ? 8 : 16;
-        const maxPayloadBytes = Math.floor((totalDataBytes * 8 - 4 - countBits) / 8);
-        if (bytes.length <= maxPayloadBytes) {
-          version = v;
-          break;
+    function qrFormatBits(ecLevelCode, maskPattern) {
+      const data = ((ecLevelCode & 3) << 3) | (maskPattern & 7);
+      let rem = data << 10;
+      const poly = 0x537;
+      for (let bit = 14; bit >= 10; bit--) {
+        if ((rem >>> bit) & 1) {
+          rem ^= poly << (bit - 10);
         }
       }
-      if (!version) throw new Error("QR text too long");
+      return (((data << 10) | rem) ^ 0x5412) & 0x7fff;
+    }
 
-      const spec = QR_RS_BLOCKS[version];
-      const totalDataBytes = spec[0] * spec[2] + (spec[5] ? spec[5] * spec[7] : 0);
+    function pickQrMask(matrix, reserved, ecLevelCode) {
+      const size = matrix.length;
+      let bestMask = 0;
+      let bestScore = Infinity;
+
+      for (let mask = 0; mask < 8; mask++) {
+        const test = matrix.map((row, r) =>
+          row.map((val, c) => {
+            if (reserved[r][c]) return Boolean(val);
+            let cond = false;
+            if (mask === 0) cond = (r + c) % 2 === 0;
+            else if (mask === 1) cond = r % 2 === 0;
+            else if (mask === 2) cond = c % 3 === 0;
+            else if (mask === 3) cond = (r + c) % 3 === 0;
+            else if (mask === 4) cond = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            else if (mask === 5) cond = ((r * c) % 2) + ((r * c) % 3) === 0;
+            else if (mask === 6) cond = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            else if (mask === 7) cond = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+            return cond ? !Boolean(val) : Boolean(val);
+          })
+        );
+
+        let penalty = 0;
+        let darkCount = 0;
+        for (let r = 0; r < size; r++) {
+          let runColor = test[r][0];
+          let runLen = 1;
+          for (let c = 0; c < size; c++) {
+            if (test[r][c]) darkCount++;
+            if (c > 0) {
+              if (test[r][c] === runColor) {
+                runLen++;
+              } else {
+                if (runLen >= 5) penalty += 3 + (runLen - 5);
+                runColor = test[r][c];
+                runLen = 1;
+              }
+            }
+          }
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+        }
+
+        for (let c = 0; c < size; c++) {
+          let runColor = test[0][c];
+          let runLen = 1;
+          for (let r = 1; r < size; r++) {
+            if (test[r][c] === runColor) {
+              runLen++;
+            } else {
+              if (runLen >= 5) penalty += 3 + (runLen - 5);
+              runColor = test[r][c];
+              runLen = 1;
+            }
+          }
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+        }
+
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const v = test[r][c];
+            if (v === test[r][c + 1] && v === test[r + 1][c] && v === test[r + 1][c + 1]) {
+              penalty += 3;
+            }
+          }
+        }
+
+        const totalModules = size * size;
+        const pct = (darkCount * 100) / totalModules;
+        const k = Math.floor(Math.abs(pct - 50) / 5);
+        penalty += k * 10;
+
+        if (penalty < bestScore) {
+          bestScore = penalty;
+          bestMask = mask;
+        }
+      }
+
+      return bestMask;
+    }
+
+    function buildQrMatrix(text) {
+      const bytes = new TextEncoder().encode(text);
+      let chosen = null;
+
+      for (const table of [QR_RS_TABLE_M, QR_RS_TABLE_L]) {
+        const ecCode = table === QR_RS_TABLE_M ? 0 : 1;
+        for (let v = 1; v <= 12; v++) {
+          const spec = table[v];
+          const totalDataBytes = spec.g1[0] * spec.g1[2] + (spec.g2[0] ? spec.g2[0] * spec.g2[2] : 0);
+          const countBits = v <= 9 ? 8 : 16;
+          const maxPayloadBytes = Math.floor((totalDataBytes * 8 - 4 - countBits) / 8);
+          if (bytes.length <= maxPayloadBytes) {
+            chosen = { version: v, spec, totalDataBytes, countBits, ecCode };
+            break;
+          }
+        }
+        if (chosen) break;
+      }
+
+      if (!chosen) throw new Error("QR payload too long");
+
+      const { version, spec, totalDataBytes, countBits, ecCode } = chosen;
       const totalDataBits = totalDataBytes * 8;
-      const countBits = version <= 9 ? 8 : 16;
 
       const bits = [];
       const pushBits = (val, len) => {
@@ -1305,14 +1491,14 @@
       const blocks = [];
       let offset = 0;
       const groups = [
-        [spec[0], spec[2], spec[4]],
-        ...(spec[5] ? [[spec[5], spec[7], spec[4]]] : [])
+        spec.g1,
+        ...(spec.g2[0] ? [spec.g2] : [])
       ];
-      for (const [count, dLen, ecLen] of groups) {
-        for (let g = 0; g < count; g++) {
+      for (const [blockCount, , dLen] of groups) {
+        for (let g = 0; g < blockCount; g++) {
           const chunk = dataBytes.slice(offset, offset + dLen);
           offset += dLen;
-          blocks.push({ data: chunk, ec: Array.from(qrRsEncode(chunk, ecLen)) });
+          blocks.push({ data: chunk, ec: Array.from(qrRsEncode(chunk, spec.ec)) });
         }
       }
 
@@ -1331,7 +1517,7 @@
       }
 
       const size = version * 4 + 17;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(null));
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
       const reserved = Array.from({ length: size }, () => Array(size).fill(false));
 
       const placeFinder = (r0, c0) => {
@@ -1400,16 +1586,34 @@
           const row = up ? size - 1 - step : step;
           for (const c of [col, col - 1]) {
             if (!reserved[row][c]) {
-              const rawBit = bitIdx < codeBits.length ? codeBits[bitIdx++] : 0;
-              const masked = (row + c) % 2 === 0 ? (rawBit ^ 1) : rawBit;
-              matrix[row][c] = Boolean(masked);
+              matrix[row][c] = Boolean(bitIdx < codeBits.length ? codeBits[bitIdx++] : 0);
             }
           }
         }
         up = !up;
       }
 
-      const fmtBits = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
+      const bestMask = pickQrMask(matrix, reserved, ecCode);
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r][c]) continue;
+          let cond = false;
+          if (bestMask === 0) cond = (r + c) % 2 === 0;
+          else if (bestMask === 1) cond = r % 2 === 0;
+          else if (bestMask === 2) cond = c % 3 === 0;
+          else if (bestMask === 3) cond = (r + c) % 3 === 0;
+          else if (bestMask === 4) cond = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          else if (bestMask === 5) cond = ((r * c) % 2) + ((r * c) % 3) === 0;
+          else if (bestMask === 6) cond = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          else if (bestMask === 7) cond = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          if (cond) matrix[r][c] = !matrix[r][c];
+        }
+      }
+
+      const fmtValue = qrFormatBits(ecCode, bestMask);
+      const fmtBits = [];
+      for (let i = 14; i >= 0; i--) fmtBits.push((fmtValue >>> i) & 1);
+
       const topLeftCoords = [
         [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
         [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
@@ -1442,9 +1646,9 @@
       try {
         const matrix = buildQrMatrix(cleanText);
         const count = matrix.length;
-        const quietZone = 20;
+        const quietZone = Math.max(16, Math.round(size * 0.08));
         const drawArea = size - quietZone * 2;
-        const cellSize = Math.floor(drawArea / count);
+        const cellSize = Math.max(2, Math.floor(drawArea / count));
         const actualPx = cellSize * count;
         const offset = Math.floor((size - actualPx) / 2);
 
@@ -1903,29 +2107,20 @@
       try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
     }
 
-    function exitKickedPlayerToLobby() {
-      if (currentRole !== "player" || !currentRoom || !playerId) return false;
-      clearPlayerSession();
-      detachRoomRealtimeListener();
-      stopAllSoundsNow();
-      currentRole = null;
-      currentRoom = "";
-      playerId = "";
-      playersMap = {};
-      lastAppliedSignature = "";
-      prevRenderedLatest = null;
-      refreshResumeSessionPanel();
-      scheduleRender();
-      setTimeout(() => {
-        alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
-      }, 60);
-      return true;
-    }
-
     function forceKickCurrentPlayerIfNeeded() {
       if (currentRole !== "player" || !currentRoom || !playerId) return false;
       if (kickedMap && kickedMap[playerId]) {
-        return exitKickedPlayerToLobby();
+        clearPlayerSession();
+        detachRoomRealtimeListener();
+        currentRole = null;
+        currentRoom = "";
+        playerId = "";
+        lastAppliedSignature = "";
+        prevRenderedLatest = null;
+        refreshResumeSessionPanel();
+        alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
+        scheduleRender();
+        return true;
       }
       return false;
     }
@@ -2046,44 +2241,14 @@
       scheduleRender();
     }
 
-    let playerHasSyncedOnServer = false;
-    let activeKickRef = null;
-    let activeSelfPlayerRef = null;
-
     function attachRoomRealtimeListener(code) {
       detachRoomRealtimeListener();
       if (!code) return;
       const cleanCode = String(code).trim().toUpperCase();
-      playerHasSyncedOnServer = false;
-
-      if (currentRole === "player" && playerId) {
-        activeKickRef = ref(db, "rooms/" + cleanCode + "/kicked/" + playerId);
-        onValue(activeKickRef, (kickSnap) => {
-          if (kickSnap.exists() && kickSnap.val()) {
-            kickedMap = { ...kickedMap, [playerId]: kickSnap.val() };
-            saveKickedToStorage(cleanCode, kickedMap);
-            exitKickedPlayerToLobby();
-          }
-        });
-
-        activeSelfPlayerRef = ref(db, "rooms/" + cleanCode + "/players/" + playerId);
-        onValue(activeSelfPlayerRef, (selfSnap) => {
-          if (selfSnap.exists()) {
-            playerHasSyncedOnServer = true;
-          } else if (playerHasSyncedOnServer) {
-            exitKickedPlayerToLobby();
-          }
-        });
-      }
-
       activeDbRef = ref(db, "rooms/" + cleanCode);
       onValue(activeDbRef, (snapshot) => {
         if (!snapshot.exists()) {
           playersMap = {};
-          if (currentRole === "player" && playerHasSyncedOnServer) {
-            exitKickedPlayerToLobby();
-            return;
-          }
           scheduleRender();
           return;
         }
@@ -2105,15 +2270,6 @@
 
         if (forceKickCurrentPlayerIfNeeded()) return;
 
-        if (currentRole === "player" && playerId) {
-          if (nextPlayers[playerId]) {
-            playerHasSyncedOnServer = true;
-          } else if (playerHasSyncedOnServer) {
-            exitKickedPlayerToLobby();
-            return;
-          }
-        }
-
         const stateChanged = applyIncomingRoomState({
           room: cleanCode,
           locked: Boolean(val.locked),
@@ -2129,19 +2285,10 @@
     }
 
     function detachRoomRealtimeListener() {
-      if (activeKickRef) {
-        off(activeKickRef);
-        activeKickRef = null;
-      }
-      if (activeSelfPlayerRef) {
-        off(activeSelfPlayerRef);
-        activeSelfPlayerRef = null;
-      }
       if (activeDbRef) {
         off(activeDbRef);
         activeDbRef = null;
       }
-      playerHasSyncedOnServer = false;
     }
 
     function saveAndBroadcastRoomState(nextState) {
@@ -2292,41 +2439,13 @@
           const next = { ...playersMap };
           delete next[data.playerId];
           playersMap = next;
-          if (currentRole === "player" && msgRoom === currentRoom && data.playerId === playerId) {
-            exitKickedPlayerToLobby();
-            return;
-          }
           scheduleRender();
         } else if (data.type === "PLAYER_PRESENCE_CLEAR") {
           playersMap = {};
-          if (currentRole === "player" && msgRoom === currentRoom) {
-            exitKickedPlayerToLobby();
-            return;
-          }
           scheduleRender();
         }
       };
     }
-
-    window.addEventListener("storage", (event) => {
-      if (!event.key || !currentRoom) return;
-      const cleanCode = String(currentRoom).trim().toUpperCase();
-      if (event.key === kickedStorageKey(cleanCode)) {
-        kickedMap = loadKickedFromStorage(cleanCode);
-        if (forceKickCurrentPlayerIfNeeded()) return;
-      } else if (event.key === playersStorageKey(cleanCode)) {
-        const latestPlayers = loadPlayersFromStorage(cleanCode);
-        playersMap = latestPlayers;
-        if (currentRole === "player" && playerId && !latestPlayers[playerId]) {
-          exitKickedPlayerToLobby();
-          return;
-        }
-        scheduleRender();
-      } else if (event.key === roomStorageKey(cleanCode)) {
-        const latestState = loadRoomStateFromStorage(cleanCode);
-        if (latestState) applyIncomingRoomState(latestState);
-      }
-    });
 
     window.addEventListener("beforeunload", () => {
       savePlayerSession();
@@ -2379,6 +2498,12 @@
     const adminWinnerText = document.getElementById("adminWinnerText");
     const clearWinnerBtn = document.getElementById("clearWinnerBtn");
 
+    const confirmRemoveModal = document.getElementById("confirmRemoveModal");
+    const confirmModalTitle = document.getElementById("confirmModalTitle");
+    const confirmModalDesc = document.getElementById("confirmModalDesc");
+    const cancelRemoveBtn = document.getElementById("cancelRemoveBtn");
+    const confirmRemoveBtn = document.getElementById("confirmRemoveBtn");
+
     const playerNowBox = document.getElementById("playerNowBox");
     const playerLatestNum = document.getElementById("playerLatestNum");
     const playerDrawnCount = document.getElementById("playerDrawnCount");
@@ -2393,6 +2518,34 @@
     const playerStatusToast = document.getElementById("playerStatusToast");
     const playerWinnerBanner = document.getElementById("playerWinnerBanner");
     const playerWinnerText = document.getElementById("playerWinnerText");
+
+    function openRemoveConfirmModal(titleText, descText, actionFn) {
+      pendingRemoveAction = actionFn;
+      confirmModalTitle.textContent = titleText;
+      confirmModalDesc.textContent = descText;
+      confirmRemoveModal.classList.remove("hidden");
+    }
+
+    function closeRemoveConfirmModal() {
+      pendingRemoveAction = null;
+      confirmRemoveModal.classList.add("hidden");
+    }
+
+    cancelRemoveBtn.addEventListener("click", () => {
+      closeRemoveConfirmModal();
+    });
+
+    confirmRemoveBtn.addEventListener("click", () => {
+      const fn = pendingRemoveAction;
+      closeRemoveConfirmModal();
+      if (typeof fn === "function") fn();
+    });
+
+    confirmRemoveModal.addEventListener("click", (e) => {
+      if (e.target === confirmRemoveModal) {
+        closeRemoveConfirmModal();
+      }
+    });
 
     function buildInviteUrl(roomCode) {
       const cleanCode = String(roomCode || "").trim().toUpperCase();
@@ -2532,6 +2685,11 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !confirmRemoveModal.classList.contains("hidden")) {
+        e.preventDefault();
+        closeRemoveConfirmModal();
+        return;
+      }
       if (e.code !== "Space" && e.key !== " ") return;
       const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : "";
       if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
@@ -2574,7 +2732,15 @@
       updateAudioButtonsUi();
     });
 
-    clearAllPlayersBtn.addEventListener("click", () => adminClearAllPlayers());
+    clearAllPlayersBtn.addEventListener("click", () => {
+      const count = Object.keys(playersMap || {}).length;
+      if (count === 0) return;
+      openRemoveConfirmModal(
+        "ยืนยันการล้างผู้เล่นทั้งหมด",
+        "ต้องการนำผู้เล่นทั้งหมด " + count + " คนออกจากห้องใช่หรือไม่? ผู้เล่นที่ถูกลบจะเด้งออกจากห้องทันที",
+        () => adminClearAllPlayers()
+      );
+    });
 
     function gen4Code() {
       return String(Math.floor(1000 + Math.random() * 9000));
@@ -2609,7 +2775,7 @@
       saveAndBroadcastRoomState(initial);
     });
 
-    resumeSessionBtn.addEventListener("click", async () => {
+    resumeSessionBtn.addEventListener("click", () => {
       const session = loadPlayerSession(null);
       if (!session || !session.room) return;
       const localKicked = loadKickedFromStorage(session.room);
@@ -2619,16 +2785,6 @@
         alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
         return;
       }
-      try {
-        const kickSnap = await get(ref(db, "rooms/" + session.room + "/kicked/" + session.playerId));
-        if (kickSnap.exists() && kickSnap.val()) {
-          saveKickedToStorage(session.room, { ...localKicked, [session.playerId]: kickSnap.val() });
-          clearPlayerSession();
-          refreshResumeSessionPanel();
-          alert("คุณถูกแอดมินนำออกจากห้องแล้วครับ");
-          return;
-        }
-      } catch (err) {}
       enterPlayerWithSession(session.room, session, playerNameInput.value || session.playerName, null);
     });
 
@@ -2947,7 +3103,13 @@
         delBtn.textContent = "ลบ";
         delBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if (p.id) adminRemoveSinglePlayer(p.id);
+          if (p.id) {
+            openRemoveConfirmModal(
+              "ยืนยันการลบผู้เล่น",
+              "ต้องการนำ "" + p.name + "" ออกจากห้องใช่หรือไม่?",
+              () => adminRemoveSinglePlayer(p.id)
+            );
+          }
         });
 
         meta.appendChild(countEl);
