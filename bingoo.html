@@ -1448,7 +1448,6 @@
       let chosen = null;
 
       for (const table of [QR_RS_TABLE_M, QR_RS_TABLE_L]) {
-        // ISO/IEC 18004 format indicator EC codes: L=01, M=00
         const ecCode = table === QR_RS_TABLE_M ? 0b00 : 0b01;
         for (let v = 1; v <= 12; v++) {
           const spec = table[v];
@@ -1614,19 +1613,19 @@
         }
       }
 
-      // Format bits: MSB (bit 14) at index 0 -> LSB (bit 0) at index 14
+      // ISO/IEC 18004 Format bits: index 0 = MSB (bit 14), index 14 = LSB (bit 0)
       const fmtValue = qrFormatBits(ecCode, bestMask);
       const fmtBits = [];
       for (let i = 14; i >= 0; i--) fmtBits.push((fmtValue >>> i) & 1);
 
       const topLeftCoords = [
-        [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
-        [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
+        [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+        [7, 8], [8, 8], [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
       ];
-      fmtBits.forEach((bit, idx) => {
-        const [r, c] = topLeftCoords[idx];
-        matrix[r][c] = Boolean(bit);
-      });
+      for (let i = 0; i < 15; i++) {
+        const [r, c] = topLeftCoords[i];
+        matrix[r][c] = Boolean(fmtBits[i]);
+      }
 
       // Second copy: bits 0..7 along row 8 from right edge inward; bits 8..14 along col 8 from bottom up
       for (let i = 0; i < 8; i++) {
