@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #071936;
@@ -302,20 +302,21 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 10px;
+      gap: 8px;
+      padding: 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(147, 197, 253, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(147, 197, 253, 0.35);
     }
 
     #inviteQrCanvas {
-      width: 176px;
-      height: 176px;
-      border-radius: 10px;
+      width: 220px;
+      height: 220px;
+      border-radius: 12px;
       background: #ffffff;
-      border: 2px solid rgba(253, 224, 71, 0.7);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      image-rendering: pixelated;
     }
 
     .admin-layout {
@@ -887,7 +888,7 @@
       <div class="card">
         <h2>เข้าเล่นสำหรับพนักงาน / ผู้เล่น</h2>
         <p class="muted">
-          หากเปิดจากลิงก์เชิญหรือสแกน QR Code ระบบจะเชื่อมห้องให้อัตโนมัติหรือกรอกชื่อเล่นแล้วเข้ากระดาน 5×5 ได้ทันที และถ้าหลุดหรือรีเฟรชสามารถกลับมาเล่นต่อได้
+          หากเปิดจากลิงก์เชิญหรือสแกน QR Code ระบบจะใส่รหัสห้องให้อัตโนมัติ กรอกชื่อเล่น/แผนก แล้วกดเข้ากระดาน 5×5 ได้ทันที
         </p>
         <div id="resumeSessionBox" class="sync-box hidden">
           <div style="font-size: 0.84rem; font-weight: 600; color: #fde68a;" id="resumeSessionText">
@@ -993,22 +994,10 @@
             </button>
           </div>
           <div class="qr-panel" id="inviteQrWrap">
-            <canvas id="inviteQrCanvas" width="180" height="180" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
+            <canvas id="inviteQrCanvas" width="240" height="240" aria-label="QR Code สำหรับเข้าห้อง"></canvas>
             <span class="muted" style="font-size: 0.76rem; text-align: center;">
-              สแกน QR แล้วเข้าห้องได้ทันที
+              สแกน QR แล้วตั้งชื่อเข้าห้องได้ทันที
             </span>
-          </div>
-        </div>
-
-        <div class="sync-box">
-          <div style="font-size: 0.84rem; font-weight: 600; color: #bae6fd;">
-            รหัสซิงก์สำรองสำหรับส่งให้ผู้เล่น
-          </div>
-          <div class="sync-code-text" id="adminSyncCodeBox">GB1|...</div>
-          <div class="sync-row">
-            <button class="btn-indigo" id="copySyncCodeBtn" type="button" style="flex: 1;">
-              คัดลอกรหัสซิงก์
-            </button>
           </div>
         </div>
       </div>
@@ -1061,20 +1050,6 @@
     <section id="playerView" class="player-screen hidden">
       <div id="playerWinnerBanner" class="winner-banner hidden">
         <span id="playerWinnerText">ประกาศผู้บิงโก!</span>
-      </div>
-
-      <div class="card" style="padding: 10px 12px; gap: 8px;">
-        <div class="sync-row">
-          <input
-            id="playerSyncInput"
-            type="text"
-            placeholder="รหัสซิงก์สำรอง (GB1|...) เผื่อกรณีต้องซิงก์มือ"
-            style="flex: 1; min-width: 180px; padding: 8px 10px; font-size: 0.84rem;"
-          />
-          <button class="btn-indigo" id="playerApplySyncBtn" type="button" style="padding: 8px 12px; font-size: 0.84rem;">
-            เชื่อมเลขทันที
-          </button>
-        </div>
       </div>
 
       <div class="drawn-banner">
@@ -1131,7 +1106,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { getDatabase, ref, set, get, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const firebaseConfig = {
       databaseURL: "https://gift-bingo-65cb9-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -1141,11 +1116,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const STORAGE_PREFIX = "gift_bingo_room_v24_";
-    const SESSION_KEY = "gift_bingo_active_session_v1";
+    const STORAGE_PREFIX = "gift_bingo_room_v25_";
+    const SESSION_KEY = "gift_bingo_active_session_v2";
     const SOUND_PREF_KEY = "gift_bingo_sound_enabled_v1";
     const MUSIC_PREF_KEY = "gift_bingo_music_enabled_v1";
-    const CHANNEL_NAME = "gift_bingo_channel_v24";
+    const CHANNEL_NAME = "gift_bingo_channel_v25";
     const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     const LINE_PATTERNS = [
@@ -1212,30 +1187,47 @@
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      const w = canvas.width;
-      const h = canvas.height;
+      const size = canvas.width;
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, 0, size, size);
 
       const cleanText = String(text || "").trim();
       if (!cleanText) return;
 
-      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
-        window.QRCode.toCanvas(canvas, cleanText, {
-          width: Math.min(w, h) - 12,
-          margin: 2,
-          color: {
-            dark: "#0f172a",
-            light: "#ffffff"
+      if (typeof window.qrcode === "function") {
+        try {
+          const qr = window.qrcode(0, "M");
+          qr.addData(cleanText, "Byte");
+          qr.make();
+
+          const moduleCount = qr.getModuleCount();
+          const quietZone = 20;
+          const drawArea = size - quietZone * 2;
+          const cellSize = Math.floor(drawArea / moduleCount);
+          const actualQrPx = cellSize * moduleCount;
+          const offset = Math.floor((size - actualQrPx) / 2);
+
+          ctx.fillStyle = "#000000";
+          for (let row = 0; row < moduleCount; row++) {
+            for (let col = 0; col < moduleCount; col++) {
+              if (qr.isDark(row, col)) {
+                ctx.fillRect(
+                  offset + col * cellSize,
+                  offset + row * cellSize,
+                  cellSize,
+                  cellSize
+                );
+              }
+            }
           }
-        }, (err) => {
-          if (err) {
-            ctx.fillStyle = "#0f172a";
-            ctx.font = "12px sans-serif";
-            ctx.fillText("สร้าง QR ไม่สำเร็จ", 16, h / 2);
-          }
-        });
+          return;
+        } catch (err) {}
       }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("กำลังโหลด QR Code...", size / 2, size / 2);
     }
 
     function clearScheduledVoiceTimers() {
@@ -1253,7 +1245,7 @@
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       return (
-        voices.find((v) => /th(-|_|$)/i.test(v.lang) && /premium|natural|google|siri|kanya|narisa|niwat/i.test(v.name)) ||
+        voices.find((v) => /th(-|_|$)/i.test(v.lang) && /natural|premium|google|niwat|premwadee|kanya/i.test(v.name)) ||
         voices.find((v) => /th(-|_|$)/i.test(v.lang)) ||
         null
       );
@@ -1293,8 +1285,8 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(phraseText);
         utter.lang = "th-TH";
-        utter.rate = 0.98;
-        utter.pitch = 1.04;
+        utter.rate = 0.88;
+        utter.pitch = 1.02;
         utter.volume = 1.0;
 
         const thVoice = pickThaiVoice();
@@ -1417,8 +1409,8 @@
       if (!ctx) return;
       const now = ctx.currentTime;
       const impacts = [
-        { offset: 0.0, freqStart: 480, freqEnd: 120, peak: 0.24, dur: 0.12 },
-        { offset: 0.12, freqStart: 390, freqEnd: 145, peak: 0.14, dur: 0.09 }
+        { offset: 0.0, freqStart: 480, freqEnd: 120, peak: 0.22, dur: 0.11 },
+        { offset: 0.11, freqStart: 390, freqEnd: 145, peak: 0.12, dur: 0.08 }
       ];
       impacts.forEach((imp) => {
         const t = now + imp.offset;
@@ -1440,8 +1432,8 @@
     function speakRightAfterDrop(num) {
       if (!soundEnabled || currentRole !== "admin") return;
       const t = setTimeout(() => {
-        speakThaiAnnouncement("หมายเลข " + num);
-      }, 220);
+        speakThaiAnnouncement("หมายเลข... " + num);
+      }, 320);
       voiceScheduledTimers.push(t);
     }
 
@@ -1467,7 +1459,7 @@
 
       const t = setTimeout(() => {
         speakThaiAnnouncement("ยินดีด้วยครับ บิงโกแล้วครับ");
-      }, 360);
+      }, 380);
       voiceScheduledTimers.push(t);
     }
 
@@ -1697,48 +1689,6 @@
     function roomStorageKey(code) { return STORAGE_PREFIX + String(code || "").trim().toUpperCase(); }
     function playersStorageKey(code) { return STORAGE_PREFIX + String(code || "").trim().toUpperCase() + "_players"; }
 
-    function encodeSyncCode(state) {
-      const payload = {
-        r: state.room,
-        l: state.locked ? 1 : 0,
-        jl: state.joinLocked ? 1 : 0,
-        m: state.ruleMode || "lines_corners_inner",
-        d: state.drawn,
-        w: state.winner,
-        t: state.updatedAt || Date.now()
-      };
-      const bytes = new TextEncoder().encode(JSON.stringify(payload));
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return "GB1|" + btoa(bin);
-    }
-
-    function decodeSyncCode(codeStr) {
-      if (!codeStr || typeof codeStr !== "string") return null;
-      const trimmed = codeStr.trim();
-      const rawB64 = trimmed.startsWith("GB1|") ? trimmed.slice(4) : trimmed;
-      const bin = atob(rawB64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (!parsed || !Array.isArray(parsed.d)) return null;
-      const drawnClean = parsed.d
-        .map((n) => Number(n))
-        .filter((n) => Number.isInteger(n) && n >= 1 && n <= 75);
-      const drawnSet = new Set(drawnClean);
-      const pool = shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !drawnSet.has(n)));
-      return {
-        room: String(parsed.r || currentRoom || "0000").toUpperCase(),
-        locked: Boolean(parsed.l),
-        joinLocked: Boolean(parsed.jl),
-        ruleMode: parsed.m || "lines_corners_inner",
-        drawn: drawnClean,
-        pool,
-        winner: parsed.w || null,
-        updatedAt: Number(parsed.t) || Date.now()
-      };
-    }
-
     function syncPlayerPresenceToRoom() {
       if (currentRole !== "player" || !currentRoom || !playerId) return;
       savePlayerSession();
@@ -1841,7 +1791,6 @@
       roomState = nextState;
 
       const key = roomStorageKey(nextState.room);
-      const syncCode = encodeSyncCode(nextState);
       lastAppliedSignature = JSON.stringify({
         l: Boolean(nextState.locked),
         jl: Boolean(nextState.joinLocked),
@@ -1873,10 +1822,9 @@
 
       try {
         localStorage.setItem(key, JSON.stringify(nextState));
-        localStorage.setItem(key + "_sync", syncCode);
       } catch (err) {}
 
-      const msg = { type: "ROOM_STATE_UPDATE", room: nextState.room, state: nextState, syncCode };
+      const msg = { type: "ROOM_STATE_UPDATE", room: nextState.room, state: nextState };
       if (channel) {
         try { channel.postMessage(msg); } catch (err) {}
       }
@@ -2024,8 +1972,6 @@
     const toggleQrBtn = document.getElementById("toggleQrBtn");
     const inviteQrWrap = document.getElementById("inviteQrWrap");
     const inviteQrCanvas = document.getElementById("inviteQrCanvas");
-    const adminSyncCodeBox = document.getElementById("adminSyncCodeBox");
-    const copySyncCodeBtn = document.getElementById("copySyncCodeBtn");
     const adminHistoryChips = document.getElementById("adminHistoryChips");
     const adminBoard75 = document.getElementById("adminBoard75");
     const adminPlayersCountLabel = document.getElementById("adminPlayersCountLabel");
@@ -2035,8 +1981,6 @@
     const adminWinnerText = document.getElementById("adminWinnerText");
     const clearWinnerBtn = document.getElementById("clearWinnerBtn");
 
-    const playerSyncInput = document.getElementById("playerSyncInput");
-    const playerApplySyncBtn = document.getElementById("playerApplySyncBtn");
     const playerNowBox = document.getElementById("playerNowBox");
     const playerLatestNum = document.getElementById("playerLatestNum");
     const playerDrawnCount = document.getElementById("playerDrawnCount");
@@ -2058,7 +2002,6 @@
       url.search = "";
       url.hash = "";
       url.searchParams.set("room", cleanCode);
-      url.searchParams.set("autologin", "1");
       return url.toString();
     }
 
@@ -2076,10 +2019,13 @@
       joinRoomInput.value = queryRoom;
       joinRoomInput.readOnly = true;
 
-      if (params.get("autologin") === "1") {
-        const existingSession = loadPlayerSession(queryRoom);
-        enterPlayerWithSession(queryRoom, existingSession, existingSession ? existingSession.playerName : "ผู้เล่น");
+      const existingSession = loadPlayerSession(queryRoom);
+      if (existingSession && existingSession.playerName && !playerNameInput.value) {
+        playerNameInput.value = existingSession.playerName;
       }
+      setTimeout(() => {
+        playerNameInput.focus();
+      }, 100);
     }
 
     function refreshResumeSessionPanel() {
@@ -2093,7 +2039,7 @@
       }
     }
 
-    function enterPlayerWithSession(code, session, customName) {
+    function enterPlayerWithSession(code, session, customName, initialRemoteState) {
       const cleanCode = String(code).trim().toUpperCase();
       currentRole = "player";
       currentRoom = cleanCode;
@@ -2101,7 +2047,7 @@
       lastAnnouncedWinnerKey = "";
       prevRenderedLatest = null;
 
-      roomState = loadRoomStateFromStorage(cleanCode) || createDefaultRoomState(cleanCode);
+      roomState = initialRemoteState || loadRoomStateFromStorage(cleanCode) || createDefaultRoomState(cleanCode);
       if (session && Array.isArray(session.board) && session.board.length === 25) {
         playerId = session.playerId;
         playerName = (customName || session.playerName || "ผู้เล่น").trim();
@@ -2257,27 +2203,68 @@
     resumeSessionBtn.addEventListener("click", () => {
       const session = loadPlayerSession(null);
       if (!session || !session.room) return;
-      enterPlayerWithSession(session.room, session, playerNameInput.value || session.playerName);
+      enterPlayerWithSession(session.room, session, playerNameInput.value || session.playerName, null);
     });
 
-    joinRoomBtn.addEventListener("click", () => {
+    joinRoomBtn.addEventListener("click", async () => {
       const code = (joinRoomInput.value || "").trim().toUpperCase();
       if (!code) {
         alert("กรุณากรอกรหัสห้องก่อนครับ");
         return;
       }
-      const name = (playerNameInput.value || "ผู้เล่น").trim();
-      const localRoom = loadRoomStateFromStorage(code);
-      const existingSession = loadPlayerSession(code);
-      const isReturningPlayer = Boolean(existingSession && existingSession.playerId);
-
-      if ((roomState.room === code && roomState.joinLocked && !isReturningPlayer) ||
-          (localRoom && localRoom.joinLocked && !isReturningPlayer)) {
-        alert("ห้องนี้ถูกแอดมินล็อกรับผู้เล่นใหม่แล้วครับ");
+      const typedName = (playerNameInput.value || "").trim();
+      if (!typedName) {
+        alert("กรุณากรอกชื่อเล่น / แผนก ก่อนเข้าห้องครับ");
+        playerNameInput.focus();
         return;
       }
 
-      enterPlayerWithSession(code, isReturningPlayer ? existingSession : null, name);
+      const existingSession = loadPlayerSession(code);
+      const isReturningPlayer = Boolean(existingSession && existingSession.playerId);
+
+      joinRoomBtn.disabled = true;
+      joinRoomBtn.textContent = "กำลังตรวจสอบห้อง...";
+
+      let remoteRoomData = null;
+      try {
+        const snap = await get(ref(db, "rooms/" + code));
+        if (snap.exists()) {
+          remoteRoomData = snap.val();
+        }
+      } catch (err) {}
+
+      joinRoomBtn.disabled = false;
+      joinRoomBtn.textContent = "เข้าสู่กระดานบิงโก";
+
+      const localRoom = loadRoomStateFromStorage(code);
+      const isJoinLockedRemote = Boolean(remoteRoomData && remoteRoomData.joinLocked);
+      const isJoinLockedLocal = Boolean((roomState.room === code && roomState.joinLocked) || (localRoom && localRoom.joinLocked));
+
+      if ((isJoinLockedRemote || isJoinLockedLocal) && !isReturningPlayer) {
+        alert("ห้องนี้ถูกแอดมินล็อกไม่รับผู้เล่นใหม่แล้วครับ");
+        return;
+      }
+
+      let resolvedInitialState = null;
+      if (remoteRoomData) {
+        const drawnList = Array.isArray(remoteRoomData.drawn) ? remoteRoomData.drawn : [];
+        const drawnSet = new Set(drawnList);
+        const poolList = Array.isArray(remoteRoomData.pool)
+          ? remoteRoomData.pool
+          : shuffleArray(Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => !drawnSet.has(n)));
+        resolvedInitialState = {
+          room: code,
+          locked: Boolean(remoteRoomData.locked),
+          joinLocked: Boolean(remoteRoomData.joinLocked),
+          ruleMode: remoteRoomData.ruleMode || "lines_corners_inner",
+          drawn: drawnList,
+          pool: poolList,
+          winner: remoteRoomData.winner || null,
+          updatedAt: Number(remoteRoomData.updatedAt) || Date.now()
+        };
+      }
+
+      enterPlayerWithSession(code, isReturningPlayer ? existingSession : null, typedName, resolvedInitialState);
     });
 
     leaveBtn.addEventListener("click", () => {
@@ -2354,37 +2341,6 @@
     clearWinnerBtn.addEventListener("click", () => {
       lastAnnouncedWinnerKey = "";
       saveAndBroadcastRoomState({ ...roomState, winner: null });
-    });
-
-    copySyncCodeBtn.addEventListener("click", async () => {
-      const text = adminSyncCodeBox.textContent || "";
-      try {
-        await navigator.clipboard.writeText(text);
-        copySyncCodeBtn.textContent = "คัดลอกแล้ว";
-        setTimeout(() => { copySyncCodeBtn.textContent = "คัดลอกรหัสซิงก์"; }, 1400);
-      } catch (err) {
-        playerSyncInput.value = text;
-      }
-    });
-
-    playerApplySyncBtn.addEventListener("click", () => {
-      const raw = playerSyncInput.value.trim();
-      if (!raw) {
-        setToast("กรุณาวางรหัสซิงก์จากแอดมินก่อนครับ");
-        return;
-      }
-      try {
-        const decoded = decodeSyncCode(raw);
-        if (!decoded) {
-          setToast("รูปแบบรหัสซิงก์ไม่ถูกต้อง");
-          return;
-        }
-        lastAppliedSignature = "";
-        applyIncomingRoomState(decoded);
-        setToast("อัปเดตเลขและสถานะเรียบร้อยแล้ว");
-      } catch (err) {
-        setToast("ไม่สามารถอ่านรหัสซิงก์ได้ กรุณาตรวจสอบรหัสอีกครั้ง");
-      }
     });
 
     function setToast(msg) {
@@ -2603,7 +2559,6 @@
       if (isNewLatest) triggerDropBounce(adminLatestBall);
 
       adminCountText.textContent = "ออกไปแล้ว " + drawn.length + " / 75 หมายเลข";
-      adminSyncCodeBox.textContent = encodeSyncCode(roomState);
 
       if (roomState.winner && roomState.winner.name) {
         adminWinnerBanner.classList.remove("hidden");
